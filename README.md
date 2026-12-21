@@ -123,10 +123,27 @@ Tres cosas que **no** son decorativas:
 
 ```
 Visitante deja sus datos en /   →   Lead (NUEVO)
+  · o lo apunta el equipo       →   Lead (NUEVO)
 Vendedor llama                  →   Lead (CONTACTADO)
 Confirma el pago                →   crea User + Student + acceso al curso, Lead (INSCRITO)
 Familia entra por /soy-estudiante y ya ve su curso
 ```
+
+**Los interesados entran por dos puertas.** La del formulario público, y **+ Añadir interesado**
+en la propia página, para los contactos que no salen de la web: el conocido al que se va a
+llamar, el papá que preguntó por WhatsApp, el recomendado. Sin esa segunda puerta esas llamadas
+se gestionan en una nota del móvil, que es donde se pierde el seguimiento.
+
+El alta a mano se parece a la del formulario con dos diferencias deliberadas:
+
+- **El curso es opcional.** Quien entra por la web llegó buscando un curso concreto; a un
+  conocido se le apunta antes de saber cuál le encaja.
+- **Avisa de los duplicados.** Antes de crear compara el teléfono **por sus dígitos**, así que
+  `300 123 4567` y `3001234567` son el mismo número y responde `409` nombrando a quien ya está
+  en la lista. Llamar dos veces a la misma persona para venderle lo mismo es peor que no
+  llamarla.
+
+Solo lo ven y lo usan Admin y Vendedor; una cuenta de familia recibe `403`.
 
 El paso de conversión crea **la cuenta, la ficha del niño y su acceso al curso en una sola
 operación** dentro de una transacción. Es a propósito: los estados a medias (cuenta sin niño,
@@ -533,6 +550,15 @@ Guardar asistencia marca la clase como dictada automáticamente.
 | GET    | `/finance/summary?desde&hasta`              | Balance mensual y gastos por categoría |
 | GET    | `/finance/cartera?periodo=YYYY-MM`          | Quién está al día y quién debe         |
 | GET    | `/finance/export?tipo=payments\|expenses\|cartera` | Exportación CSV                 |
+
+### Interesados
+| Método | Ruta                   | Quién              | Notas                                        |
+| ------ | ---------------------- | ------------------ | -------------------------------------------- |
+| POST   | `/public/leads`        | **sin auth**       | El formulario de la portada. Limitado a 10/hora por IP |
+| GET    | `/leads`               | admin, vendedor    | Filtra por `estado` y `search`; trae el recuento por estado |
+| POST   | `/leads`               | admin, vendedor    | Alta a mano. Solo nombre y teléfono obligatorios; `409` si el teléfono ya está |
+| PATCH  | `/leads/:id`           | admin, vendedor    | Estado y notas de la gestión                 |
+| POST   | `/leads/:id/convertir` | admin, vendedor    | Crea cuenta + niño + acceso al curso en una transacción |
 
 ### Otros
 | Método | Ruta         | Descripción                                    |
