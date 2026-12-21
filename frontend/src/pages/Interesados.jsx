@@ -24,6 +24,123 @@ const ESTADOS = [
 const tono = (estado) => ESTADOS.find((e) => e.id === estado)?.tono ?? 'gris';
 const etiqueta = (estado) => ESTADOS.find((e) => e.id === estado)?.etiqueta ?? estado;
 
+const NUEVO_VACIO = {
+  nombre: '',
+  telefono: '',
+  email: '',
+  nombreEstudiante: '',
+  edadEstudiante: '',
+  courseId: '',
+  notas: '',
+};
+
+/**
+ * Alta a mano de un contacto propio.
+ *
+ * Solo el nombre y el telefono son obligatorios: lo demas se averigua llamando,
+ * y pedirlo todo por adelantado haria que se apuntara en una nota del movil en
+ * lugar de aqui.
+ */
+function FormularioInteresado({ cursos, onCerrar, onGuardado }) {
+  const [form, setForm] = useState(NUEVO_VACIO);
+  const [error, setError] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const campo = (clave) => (e) => setForm({ ...form, [clave]: e.target.value });
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    setEnviando(true);
+    setError(null);
+    try {
+      await api.post('/leads', {
+        nombre: form.nombre,
+        telefono: form.telefono,
+        email: form.email || undefined,
+        nombreEstudiante: form.nombreEstudiante || undefined,
+        edadEstudiante: form.edadEstudiante === '' ? null : Number(form.edadEstudiante),
+        courseId: form.courseId || null,
+        notas: form.notas || undefined,
+      });
+      onGuardado();
+    } catch (err) {
+      setError(err);
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <Modal abierto titulo="Añadir interesado" onCerrar={onCerrar} ancho="max-w-xl">
+      <form onSubmit={enviar} className="space-y-4">
+        <p className="text-sm text-slate-500">
+          Para la gente a la que vas a llamar tú: conocidos, recomendados, quien preguntó por
+          WhatsApp. Entra a la lista como <strong>Nuevo</strong>, igual que los de la página.
+        </p>
+
+        <MensajeError error={error} />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo etiqueta="Nombre del adulto" requerido ayuda="Con quien vas a hablar">
+            <input className="input" value={form.nombre} onChange={campo('nombre')} required />
+          </Campo>
+          <Campo etiqueta="Teléfono" requerido>
+            <input className="input" value={form.telefono} onChange={campo('telefono')} required />
+          </Campo>
+        </div>
+
+        <Campo etiqueta="Correo">
+          <input type="email" className="input" value={form.email} onChange={campo('email')} />
+        </Campo>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo etiqueta="Nombre del niño o niña">
+            <input
+              className="input"
+              value={form.nombreEstudiante}
+              onChange={campo('nombreEstudiante')}
+            />
+          </Campo>
+          <Campo etiqueta="Edad">
+            <input
+              type="number"
+              min={3}
+              max={18}
+              className="input"
+              value={form.edadEstudiante}
+              onChange={campo('edadEstudiante')}
+            />
+          </Campo>
+        </div>
+
+        <Campo etiqueta="Curso que le puede encajar" ayuda="Si todavía no lo sabes, déjalo en blanco">
+          <select className="input" value={form.courseId} onChange={campo('courseId')}>
+            <option value="">Sin decidir</option>
+            {(cursos ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+                {c.edadSugerida ? ` · ${c.edadSugerida}` : ''}
+              </option>
+            ))}
+          </select>
+        </Campo>
+
+        <Campo etiqueta="Notas" ayuda="De qué lo conoces, quién lo recomendó, cuándo llamarlo…">
+          <textarea className="input" rows={3} value={form.notas} onChange={campo('notas')} />
+        </Campo>
+
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn-secondary" onClick={onCerrar}>
+            Cancelar
+          </button>
+          <button type="submit" className="btn-primary" disabled={enviando}>
+            {enviando ? 'Guardando…' : 'Añadir a la lista'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 /** Ficha del interesado: estado, notas y el paso de crear su cuenta. */
 function FichaInteresado({ lead, cursos, onCerrar, onGuardado }) {
   const [notas, setNotas] = useState(lead.notas ?? '');
@@ -246,6 +363,7 @@ export default function Interesados() {
   });
   const { data: cursos } = useFetch('/curriculum/courses', { activo: 'true' });
   const [abierto, setAbierto] = useState(null);
+  const [anadiendo, setAnadiendo] = useState(false);
 
   if (cargando) return <Cargando />;
   if (error) return <MensajeError error={error} onReintentar={recargar} />;
@@ -257,7 +375,16 @@ export default function Interesados() {
     <>
       <EncabezadoPagina
         titulo="Interesados"
-        descripcion="Personas que dejaron sus datos en la página pública. Llámalas, y cuando confirmen el pago créales la cuenta desde aquí."
+        descripcion="Quien dejó sus datos en la página pública, más los contactos que añadas tú. Llámalos, y cuando confirmen el pago créales la cuenta desde aquí."
+        acciones={
+          <button
+            type="button"
+            className="btn-primary whitespace-nowrap"
+            onClick={() => setAnadiendo(true)}
+          >
+            + Añadir interesado
+          </button>
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -288,9 +415,16 @@ export default function Interesados() {
             descripcion={
               filtro || busqueda
                 ? 'Prueba quitando el filtro o buscando otra cosa.'
-                : 'Cuando alguien deje sus datos en la página pública aparecerá aquí.'
+                : 'Aquí aparece quien deje sus datos en la página pública. Mientras tanto, añade tú a quien vayas a llamar.'
             }
             icono="interesados"
+            accion={
+              !filtro && !busqueda ? (
+                <button type="button" className="btn-primary" onClick={() => setAnadiendo(true)}>
+                  + Añadir interesado
+                </button>
+              ) : null
+            }
           />
         </div>
       ) : (
@@ -338,6 +472,17 @@ export default function Interesados() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {anadiendo && (
+        <FormularioInteresado
+          cursos={cursos}
+          onCerrar={() => setAnadiendo(false)}
+          onGuardado={() => {
+            setAnadiendo(false);
+            recargar();
+          }}
+        />
       )}
 
       {abierto && (

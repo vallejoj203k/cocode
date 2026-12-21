@@ -1,6 +1,10 @@
 /**
  * Gestion de interesados. La usan el vendedor y el admin.
  *
+ * Entran por dos puertas: el formulario publico de la portada, y el alta a mano
+ * de aqui (`POST /`), para los contactos propios a los que se va a llamar sin
+ * que hayan dejado sus datos en ningun sitio.
+ *
  * El paso importante es `POST /:id/convertir`: crea la cuenta de la familia, la
  * ficha del nino y su acceso al curso en una sola operacion. Esta aqui y no en
  * `/users` a proposito, porque asi el vendedor puede dar de alta una familia sin
@@ -25,6 +29,26 @@ const updateSchema = z.object({
   estado: z.enum(ESTADOS).optional(),
   notas: z.string().max(2000).optional().nullable(),
 });
+
+/**
+ * Alta a mano, para los contactos que no salen del formulario publico: el
+ * conocido al que se va a llamar, el papa que pregunto en la puerta del
+ * colegio. Se parece al del formulario pero con una diferencia deliberada: ahi
+ * el curso es obligatorio —la familia entro por un curso concreto— y aqui no,
+ * porque cuando uno apunta a un conocido todavia no sabe cual le encaja.
+ */
+const crearSchema = z.object({
+  nombre: z.string().trim().min(2, 'Escribe el nombre de la persona'),
+  telefono: z.string().trim().min(7, 'Escribe un telefono de contacto').max(30),
+  email: z.string().trim().email('Ese correo no parece valido').optional().or(z.literal('')),
+  nombreEstudiante: z.string().trim().max(120).optional().or(z.literal('')),
+  edadEstudiante: z.coerce.number().int().min(3, 'Revisa la edad').max(18).optional().nullable(),
+  courseId: z.string().optional().nullable(),
+  notas: z.string().trim().max(2000).optional().or(z.literal('')),
+});
+
+/** Solo los digitos: "300 123 4567" y "3001234567" son el mismo telefono. */
+const soloDigitos = (t) => String(t).replace(/\D/g, '');
 
 const convertirSchema = z.object({
   nombre: z.string().min(2, 'El nombre de la cuenta es obligatorio'),
@@ -82,6 +106,56 @@ router.get(
         porEstado.find((p) => p.estado === e)?._count._all ?? 0,
       ])),
     });
+  }),
+);
+
+router.post(
+  '/',
+  validate(crearSchema),
+  asyncHandler(async (req, res) => {
+    const { nombre, telefono, email, nombreEstudiante, edadEstudiante, courseId, notas } = req.body;
+
+    // Llamar dos veces al mismo conocido para venderle lo mismo es peor que no
+    // llamarlo, asi que se avisa antes de duplicarlo. Se comparan los digitos
+    // porque nadie escribe un telefono igual dos veces.
+    const digitos = soloDigitos(telefono);
+    const existentes = await prisma.lead.findMany({
+      take: 2000,
+      select: { id: true, nombre: true, telefono: true, estado: true },
+    });
+    const repetido = existentes.find((l) => soloDigitos(l.telefono) === digitos);
+    if (repetido) {
+      throw ApiError.conflict(
+        `Ya tienes a ${repetido.nombre} con ese teléfono. Búscalo en la lista en vez de crearlo otra vez.`,
+      );
+    }
+
+    // Un curso archivado o inexistente no invalida el alta: se guarda sin curso
+    // y se decide luego, igual que hace el formulario publico.
+    const curso = courseId
+      ? await prisma.course.findFirst({ where: { id: courseId, activo: true } })
+      : null;
+
+    const lead = await prisma.lead.create({
+      data: {
+        nombre,
+        telefono,
+        email: email || null,
+        nombreEstudiante: nombreEstudiante || null,
+        edadEstudiante: edadEstudiante ?? null,
+        notas: notas || null,
+        courseId: curso?.id ?? null,
+        // Quien lo apunta se queda como responsable de llamarlo.
+        atendidoPorId: req.user.id,
+      },
+      include: {
+        course: { select: { id: true, nombre: true } },
+        atendidoPor: { select: { id: true, nombre: true } },
+        user: { select: { id: true, email: true } },
+      },
+    });
+
+    res.status(201).json(toJSON(lead));
   }),
 );
 
