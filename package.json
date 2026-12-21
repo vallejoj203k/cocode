@@ -20,7 +20,8 @@
     "db:migrate": "npm run prisma:migrate -w backend",
     "db:seed": "npm run seed -w backend",
     "lint": "echo \"(sin linter configurado)\"",
-    "db:limpiar": "npm run limpiar -w backend"
+    "db:limpiar": "npm run limpiar -w backend",
+    "curso": "npm run curso -w backend --"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

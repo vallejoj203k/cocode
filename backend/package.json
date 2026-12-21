@@ -13,7 +13,8 @@
     "prisma:studio": "prisma studio",
     "seed": "node prisma/seed.js",
     "postinstall": "prisma generate",
-    "limpiar": "node prisma/limpiar.js"
+    "limpiar": "node prisma/limpiar.js",
+    "curso": "node prisma/cursos/importar.js"
   },
   "dependencies": {
     "@prisma/client": "^6.3.1",
