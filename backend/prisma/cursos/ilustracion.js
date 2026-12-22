@@ -19,6 +19,17 @@
  * quiere hacer. Un curso que empieza por bodegones pierde a la mitad en el mes
  * uno.
  *
+ * **El guino animado del final es un postre, no un plato.** Tres fotogramas
+ * de un parpadeo se hacen en veinte minutos y es lo mas compartible que puede
+ * llevarse un chico de catorce anos: mueve el boca a boca y abre la puerta a
+ * un curso de animacion. Pero NO se vende como aprender a animar. Animar es
+ * tiempo y espaciado, son meses, y pide un profesor con ojo entrenado. Un
+ * curso que promete movimiento y entrega un parpadeo deja la sensacion de
+ * truco, que es justo lo contrario de lo que se busca aqui.
+ *
+ * Por eso la ultima clase lo llama guino y lo pone despues de exportar la
+ * ilustracion: si el tiempo se acaba, se cae el postre y no el proyecto.
+ *
  * **El equipo es un requisito, no una recomendacion.** Hace falta un lapiz:
  * con mouse no se puede dibujar. Va dicho en la descripcion publica, como el
  * aviso de memoria en el curso de Blender, y por la misma razon: mejor filtrar
@@ -38,7 +49,7 @@
 export const curso = {
   nombre: 'Ilustración digital',
   descripcion:
-    'Aprende a dibujar en digital: 4 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con una ilustración completa: un personaje propio dentro de su escena, terminada y publicada. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
+    'Aprende a dibujar en digital: 4 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con una ilustración completa: un personaje propio dentro de su escena, que además se despide guiñando un ojo en un GIF animado. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
   duracionMeses: 4,
   edadSugerida: '10 a 16 años',
   orden: 8,
@@ -197,11 +208,11 @@ export const modulos = [
       },
       {
         numeroClase: 4,
-        nombre: 'Proyecto final y estreno',
-        objetivo: 'Terminar la ilustración completa y presentarla.',
+        nombre: 'Proyecto final, guiño animado y estreno',
+        objetivo: 'Cerrar la ilustración, darle un primer movimiento y presentarla.',
         contenido:
-          'La ilustración entera: el personaje del módulo 3 dentro de su escena, con composición, profundidad y luz unificada. Se exporta en buena calidad y se publica en la galería del grupo. Sesión abierta a las familias: cada estudiante presenta su ilustración y cuenta de dónde salió el personaje y qué le costó más.',
-        conceptosClave: ['ilustración completa', 'exportar', 'publicar', 'presentar'],
+          'La ilustración llega casi terminada de la clase anterior: aquí se le dan los últimos retoques y se exporta en buena calidad. Después, el regalo de despedida: el personaje parpadea. Tres dibujos de los ojos —abiertos, a medias, cerrados— sobre la misma ilustración, y se exportan como GIF. Quien tenga una aplicación con línea de tiempo lo hace ahí; quien no, exporta las tres imágenes y las junta en cualquier montador de GIF gratuito del navegador. Se cierra con la sesión abierta a las familias: cada estudiante presenta su ilustración, la enseña moviéndose y cuenta de dónde salió el personaje y qué le costó más.',
+        conceptosClave: ['ilustración completa', 'fotograma', 'bucle', 'exportar', 'presentar'],
       },
     ],
   },
