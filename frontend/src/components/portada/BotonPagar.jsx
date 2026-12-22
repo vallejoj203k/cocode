@@ -46,7 +46,15 @@ export default function BotonPagar({ curso }) {
   const opciones = (precios.opciones ?? []).filter((o) => AQUI.includes(o.tipo));
   if (opciones.length === 0) return null;
 
-  const etiqueta = { CURSO_COMPLETO: 'Curso completo (11 meses)', MENSUALIDAD: 'Primer mes' };
+  // La duracion sale del propio curso, no de un texto fijo. Decia "11 meses"
+  // para todos, y desde que hay cursos de tres era sencillamente falso en la
+  // pantalla donde la familia decide pagar.
+  const etiqueta = {
+    CURSO_COMPLETO: curso.duracionMeses
+      ? `Curso completo (${curso.duracionMeses} meses)`
+      : 'Curso completo',
+    MENSUALIDAD: 'Primer mes',
+  };
   const elegido = opciones.find((o) => o.tipo === tipo) ?? opciones[0];
   const cambiar = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value });
 
