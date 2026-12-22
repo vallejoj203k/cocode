@@ -398,7 +398,7 @@ El código vive en `frontend/src/lib/pdfCurso.js` (la maquetación) y
 El formato de la casa son **11 módulos × 4 clases = 44 clases** de una hora, una por semana
 (~11 meses). Teclear eso en la plataforma son horas, así que los cursos se importan:
 
-No es una obligación: `ilustracion.js` son **3 módulos y 12 clases**. Un curso corto se vende
+No es una obligación: `ilustracion.js` son **4 módulos y 16 clases**. Un curso corto se vende
 mejor a quien duda, se cubre con un profesor que no tiene que comprometer el año escolar, y sirve
 para medir si hay demanda antes de apostar once meses.
 
@@ -425,7 +425,7 @@ misma forma que `prisma/curriculum.js`. Para añadir otro, se copia uno y se cam
 | `web.js`     | Páginas web desde cero    | 12 a 16    |
 | `blender.js` | Animación 3D con Blender  | 13 a 17    |
 | `diseno.js`  | Diseño digital con Figma  | 13 a 17    |
-| `ilustracion.js` | Ilustración digital | 10 a 16    | **3 módulos, no 11** |
+| `ilustracion.js` | Ilustración digital | 10 a 16    | **4 módulos, no 11** |
 
 Dos decisiones del importador:
 
