@@ -14,16 +14,26 @@
  * quiere hacer. Un curso que empieza por bodegones pierde a la mitad en el mes
  * uno.
  *
- * **El equipo es un requisito, no una recomendacion.** Hace falta una tableta
- * con lapiz. Va dicho en la descripcion publica, como el aviso de memoria en
- * el curso de Blender: mejor filtrar en la llamada que perder a una familia en
- * la tercera clase.
+ * **El equipo es un requisito, no una recomendacion.** Hace falta un lapiz:
+ * con mouse no se puede dibujar. Va dicho en la descripcion publica, como el
+ * aviso de memoria en el curso de Blender, y por la misma razon: mejor filtrar
+ * en la llamada que perder a una familia en la tercera clase.
+ *
+ * **No se ata a ninguna aplicacion, y es una decision, no una omision.**
+ * Procreate solo existe en iPad. Un curso montado sobre el obliga a que el
+ * profesor tenga iPad, y deja fuera a quien dibuje en Android o en computador
+ * con tableta grafica. Peor aun: cuando un alumno pregunta "no encuentro este
+ * boton", un profesor que esta en otra aplicacion no puede ayudarlo.
+ *
+ * Asi que se ensenan las TECNICAS y se nombra la funcion, no el menu. Donde
+ * una funcion cambia de nombre entre aplicaciones, la clase lo advierte. Eso
+ * hace el curso dable desde cualquier equipo y vendible a mas gente.
  */
 
 export const curso = {
   nombre: 'Ilustración digital en iPad',
   descripcion:
-    'Aprende a dibujar en digital con lápiz y tableta: 3 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con un personaje propio, terminado y publicado. Las clases se dan con Procreate, aunque lo que se aprende sirve en cualquier aplicación de dibujo. Hace falta una tableta con lápiz (iPad con Apple Pencil, o una tableta Android con lápiz).',
+    'Aprende a dibujar en digital: 3 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con un personaje propio, terminado y publicado. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
   duracionMeses: 3,
   edadSugerida: '10 a 16 años',
   orden: 8,
@@ -41,7 +51,7 @@ export const modulos = [
         nombre: 'Tu primer trazo',
         objetivo: 'Manejar la aplicación lo justo para empezar a dibujar hoy mismo.',
         contenido:
-          'Lienzo, pinceles, borrador y los dos gestos que más se usan: deshacer con dos dedos y rehacer con tres. Presión e inclinación del lápiz, que es lo que separa un trazo digital de una raya. Se dibuja garabateando durante diez minutos sin intención ninguna: el objetivo de hoy es que la mano pierda el miedo, no que salga bonito.',
+          'Cada estudiante abre la aplicación de dibujo que tenga y se recorren juntos los cuatro sitios que todas comparten: lienzo, pinceles, borrador y deshacer. Se localiza el atajo de deshacer de cada uno y se practica hasta hacerlo sin pensar, porque es el que más se usa. Presión e inclinación del lápiz, que es lo que separa un trazo de una raya. Se garabatea diez minutos sin intención ninguna: hoy la mano pierde el miedo, no se busca que salga bonito.',
         conceptosClave: ['lienzo', 'pincel', 'presión', 'deshacer'],
       },
       {
@@ -49,7 +59,7 @@ export const modulos = [
         nombre: 'Capas: lo que lo cambia todo',
         objetivo: 'Entender por qué dibujar en digital no es dibujar en papel.',
         contenido:
-          'Capas como hojas transparentes apiladas: el boceto debajo, la línea encima, el color detrás. Crear, ordenar, esconder y bajar la opacidad. Se dibuja lo mismo en una sola capa y en cuatro, y se intenta cambiar solo el color del pelo en cada versión. La diferencia convence sola.',
+          'Capas como hojas transparentes apiladas: el boceto debajo, la línea encima, el color detrás. Crear, ordenar, esconder y bajar la opacidad, que en toda aplicación de dibujo está en el mismo panel aunque cambie de sitio. Se dibuja lo mismo en una sola capa y en cuatro, y se intenta cambiar solo el color del pelo en cada versión. La diferencia convence sola.',
         conceptosClave: ['capa', 'opacidad', 'orden', 'no destructivo'],
       },
       {
@@ -97,7 +107,7 @@ export const modulos = [
         nombre: 'Pintar sin salirse',
         objetivo: 'Colorear rápido y limpio con las ayudas del digital.',
         contenido:
-          'Máscaras de recorte y bloqueo de transparencia: pintar la sombra encima del color sin desbordarse ni una vez. Modos de fusión en su versión útil —multiplicar para sombra, añadir para luz— explicados por lo que hacen, no por su nombre. Se nota al instante en la velocidad de trabajo.',
+          'Pintar la sombra encima del color sin salirse ni una vez. La función existe en todas las aplicaciones y en cada una se llama distinto —máscara de recorte, capa de recorte, bloquear transparencia, alfa—, así que primero se busca dónde está en la de cada uno y se anota. Modos de fusión en su versión útil: multiplicar para sombra, añadir o trama para luz, explicados por lo que hacen y no por su nombre. La diferencia en velocidad se nota en la misma clase.',
         conceptosClave: ['máscara de recorte', 'bloquear transparencia', 'multiplicar'],
       },
       {

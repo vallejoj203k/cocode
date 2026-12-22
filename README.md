@@ -425,7 +425,7 @@ misma forma que `prisma/curriculum.js`. Para añadir otro, se copia uno y se cam
 | `web.js`     | Páginas web desde cero    | 12 a 16    |
 | `blender.js` | Animación 3D con Blender  | 13 a 17    |
 | `diseno.js`  | Diseño digital con Figma  | 13 a 17    |
-| `ilustracion.js` | Ilustración digital en iPad | 10 a 16 | **3 módulos, no 11** |
+| `ilustracion.js` | Ilustración digital | 10 a 16    | **3 módulos, no 11** |
 
 Dos decisiones del importador:
 
@@ -435,6 +435,11 @@ Dos decisiones del importador:
 - **No pisa lo editado.** Es idempotente: si el curso ya existe no lo duplica, y los módulos y
   clases que ya están se dejan como estén. Una vez importado, manda la plataforma. Volver a
   ejecutarlo solo añade lo que falte, así que sirve para completar un curso a medias.
+
+  El reverso de esa moneda: **cambiar el fichero no actualiza un curso ya importado.** Para que
+  un cambio de texto llegue a un curso que ya existe hay que editarlo en la plataforma, o
+  borrarlo y volver a importarlo. Es a propósito: lo contrario significaría que un despliegue
+  puede deshacer lo que el administrador escribió a mano.
 
 ### Cada curso tiene su propia página pública
 
