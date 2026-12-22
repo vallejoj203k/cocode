@@ -87,6 +87,36 @@ export async function crearCobro({ tipo, courseId, moduleId, classId, studentId,
 
   const referencia = nuevaReferencia();
 
+  /**
+   * Quien paga desde la pagina de un curso todavia no es cliente, asi que se
+   * le crea la ficha de interesado ANTES de mandarlo a pagar.
+   *
+   * Es a proposito que se cree aunque el pago acabe fallando: la tarjeta
+   * rechazada de alguien que estaba decidido a comprar es la mejor llamada que
+   * vas a hacer en la semana. Sin esto, ese nombre y ese telefono se perderian.
+   */
+  let leadFinal = leadId ?? null;
+  if (!leadFinal && !studentId && pagador?.nombre && pagador?.telefono) {
+    const existente = await prisma.lead.findFirst({
+      where: { telefono: pagador.telefono },
+      select: { id: true },
+    });
+    leadFinal =
+      existente?.id ??
+      (
+        await prisma.lead.create({
+          data: {
+            nombre: pagador.nombre,
+            telefono: pagador.telefono,
+            email: pagador.email ?? null,
+            courseId: courseId ?? null,
+            notas: `Intentó pagar en línea: ${concepto}`,
+          },
+          select: { id: true },
+        })
+      ).id;
+  }
+
   const cobro = await prisma.charge.create({
     data: {
       referencia,
@@ -98,7 +128,7 @@ export async function crearCobro({ tipo, courseId, moduleId, classId, studentId,
       moduleId: moduleId ?? null,
       classId: classId ?? null,
       studentId: studentId ?? null,
-      leadId: leadId ?? null,
+      leadId: leadFinal,
       pagadorNombre: pagador?.nombre ?? null,
       pagadorEmail: pagador?.email ?? null,
       pagadorTelefono: pagador?.telefono ?? null,

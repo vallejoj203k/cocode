@@ -7,6 +7,7 @@ import Login from './pages/Login.jsx';
 import LoginEstudiante from './pages/LoginEstudiante.jsx';
 import Portada from './pages/Portada.jsx';
 import CursoPublico from './pages/CursoPublico.jsx';
+import Pago from './pages/Pago.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Curriculo from './pages/Curriculo.jsx';
 import CursoDetalle from './pages/CursoDetalle.jsx';
@@ -55,6 +56,9 @@ export default function App() {
         guardia de Raiz la mandaria al login.
       */}
       <Route path="/cursos/:slug" element={<CursoPublico />} />
+
+      {/* A donde vuelve quien acaba de pagar. Publica por el mismo motivo. */}
+      <Route path="/pago" element={<Pago />} />
 
       <Route path="/" element={<Raiz />}>
         <Route index element={<Inicio />} />

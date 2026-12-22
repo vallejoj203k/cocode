@@ -19,7 +19,29 @@ export function createApp() {
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Railway va detras de proxy.
-  app.use(helmet({ crossOriginResourcePolicy: false }));
+  /**
+   * Helmet trae `form-action 'self'` por defecto, que impide enviar un
+   * formulario a otro dominio. Es una proteccion buena —evita que un script
+   * inyectado mande los datos de un formulario a un servidor ajeno— pero
+   * bloquea justo lo que necesita el pago: el Checkout de Wompi se abre
+   * enviandole un formulario.
+   *
+   * Asi que se abre una sola puerta, para un solo destino. El navegador no
+   * avisa de esto en pantalla: el formulario simplemente no sale, y solo se ve
+   * en la consola. Costo encontrarlo probando, y en produccion habria sido un
+   * boton de pagar que no hace nada.
+   */
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: false,
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          'form-action': ["'self'", 'https://checkout.wompi.co'],
+        },
+      },
+    }),
+  );
   app.use(
     cors({
       origin: env.corsOrigins.includes('*') ? true : env.corsOrigins,
