@@ -5,6 +5,7 @@ import { useTitulo } from '../hooks/useTitulo.js';
 import FormularioInteres from '../components/portada/FormularioInteres.jsx';
 import IlustracionCurso from '../components/portada/IlustracionCurso.jsx';
 import IconoHerramienta from '../components/portada/IconoHerramienta.jsx';
+import BotonPagar from '../components/portada/BotonPagar.jsx';
 import Aparece from '../components/portada/Aparece.jsx';
 import { HERRAMIENTAS, herramientasDe } from '../lib/herramientas.js';
 import { LEMA, MARCA } from '../lib/marca.js';
@@ -285,6 +286,10 @@ export default function CursoPublico() {
               titulo={`Clase de prueba de ${curso.nombre}`}
               subtitulo="Gratis y sin compromiso. Te llamamos para coordinar el horario."
             />
+
+            {/* Quien ya se decidio no tiene por que pasar por la clase de
+                prueba. El boton solo aparece si hay pagos configurados. */}
+            <BotonPagar curso={curso} />
           </div>
         </div>
       </section>
