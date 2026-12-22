@@ -67,7 +67,7 @@ function mesesEntre(desde, hasta) {
  * Se agrupa por la fecha del movimiento (no por el periodo que cubre el pago).
  */
 export async function resumenFinanciero({ desde, hasta }) {
-  const [pagos, gastos] = await Promise.all([
+  const [pagos, gastos, enLinea] = await Promise.all([
     prisma.payment.findMany({
       where: { fecha: { gte: desde, lte: hasta } },
       select: { monto: true, fecha: true },
@@ -76,6 +76,21 @@ export async function resumenFinanciero({ desde, hasta }) {
       where: { fecha: { gte: desde, lte: hasta } },
       select: { monto: true, fecha: true, categoria: true },
     }),
+    /**
+     * Dinero que ya entro por la pasarela y todavia no tiene pago contable.
+     *
+     * Pasa cuando paga alguien que aun no es alumno: un pago pertenece
+     * obligatoriamente a un estudiante, y esa ficha no existe hasta que se le
+     * crea la cuenta. Sin contarlo aqui, el balance del mes diria menos de lo
+     * que de verdad ingreso, durante todos los dias que tarde en crearsela.
+     *
+     * No se duplica: en cuanto se convierte al interesado en cuenta, el cobro
+     * queda enlazado a su pago y deja de salir en esta consulta.
+     */
+    prisma.charge.findMany({
+      where: { estado: 'APROBADO', paymentId: null, createdAt: { gte: desde, lte: hasta } },
+      select: { centavos: true, createdAt: true },
+    }),
   ]);
 
   const base = new Map(mesesEntre(desde, hasta).map((m) => [m, { mes: m, ingresos: 0, gastos: 0, balance: 0 }]));
@@ -83,6 +98,10 @@ export async function resumenFinanciero({ desde, hasta }) {
   for (const p of pagos) {
     const fila = base.get(claveMes(p.fecha));
     if (fila) fila.ingresos += Number(p.monto);
+  }
+  for (const c of enLinea) {
+    const fila = base.get(claveMes(c.createdAt));
+    if (fila) fila.ingresos += c.centavos / 100;
   }
   for (const g of gastos) {
     const fila = base.get(claveMes(g.fecha));
@@ -106,6 +125,12 @@ export async function resumenFinanciero({ desde, hasta }) {
       gastos: totalGastos,
       balance: totalIngresos - totalGastos,
       registros: { pagos: pagos.length, gastos: gastos.length },
+      // Se separa a proposito: es dinero cobrado que todavia no esta asignado
+      // a ningun alumno, y es lo que hay que resolver creandole la cuenta.
+      sinAsignar: {
+        cuantos: enLinea.length,
+        monto: enLinea.reduce((acc, c) => acc + c.centavos / 100, 0),
+      },
     },
     porMes,
     gastosPorCategoria: Object.entries(porCategoria)
