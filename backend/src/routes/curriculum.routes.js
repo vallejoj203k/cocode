@@ -20,6 +20,9 @@ const courseSchema = z.object({
   color: z.string().optional().nullable(),
   orden: z.coerce.number().int().positive().optional(),
   activo: z.boolean().optional(),
+  /// Precio propio de este curso. Vacio = se usa el valor general.
+  precioCursoCompleto: z.coerce.number().int().min(0).optional().nullable(),
+  precioMensual: z.coerce.number().int().min(0).optional().nullable(),
 });
 
 const moduleSchema = z.object({

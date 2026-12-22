@@ -296,6 +296,14 @@ model Course {
   /// Rango de edad sugerido, por ejemplo "8 a 10 anos".
   edadSugerida  String?
   color         String? // color de acento para distinguirlo en la interfaz
+  /// Precio de este curso, en pesos. Si esta vacio se usa el valor general de
+  /// las variables de entorno.
+  ///
+  /// Hace falta porque los cursos dejaron de durar todos lo mismo: once meses
+  /// y tres meses no pueden costar igual, y un precio unico obligaria a elegir
+  /// cual de los dos esta mal.
+  precioCursoCompleto Int?
+  precioMensual       Int?
   activo        Boolean  @default(true)
   orden         Int      @default(1)
   createdAt     DateTime @default(now())

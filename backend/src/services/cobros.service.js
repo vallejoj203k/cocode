@@ -24,23 +24,50 @@ import { ApiError } from '../lib/http.js';
 import { aCentavos, firmaDeIntegridad, nuevaReferencia } from '../lib/wompi.js';
 import { periodoActual } from './finance.service.js';
 
-/** Lo que se puede comprar en linea, con el precio que decide el servidor. */
-export function precioDe(tipo) {
-  const valor = env.precios[tipo];
+/**
+ * El precio que decide el servidor.
+ *
+ * Manda el del curso si lo tiene; si no, el general de las variables de
+ * entorno. Los cursos dejaron de durar todos lo mismo —hay de once meses y de
+ * tres—, y un precio unico obligaria a elegir cual de los dos esta mal.
+ */
+export function precioDe(tipo, curso = null) {
+  const propio = { CURSO_COMPLETO: curso?.precioCursoCompleto, MENSUALIDAD: curso?.precioMensual }[tipo];
+  const valor = propio && propio > 0 ? propio : env.precios[tipo];
   if (!valor || valor <= 0) {
     throw ApiError.badRequest(
-      `Todavía no hay precio configurado para ${tipo.toLowerCase().replace('_', ' ')}. ` +
+      `Todavía no hay precio configurado para ${tipo.toLowerCase().replace('_', ' ')}` +
+        `${curso ? ` en el curso ${curso.nombre}` : ''}. ` +
         'Pídele al administrador que lo defina antes de cobrarlo.',
     );
   }
   return valor;
 }
 
-/** Que se puede ofrecer hoy, para que la pagina no muestre botones muertos. */
-export function catalogoDePrecios() {
+/**
+ * Que se puede ofrecer y a que precio. Con un curso delante, los suyos; sin
+ * el, los generales. Asi la pagina de cada curso muestra su precio de verdad y
+ * no uno que luego cambia al pagar.
+ */
+export async function catalogoDePrecios(courseId = null) {
+  const curso = courseId
+    ? await prisma.course.findUnique({
+        where: { id: courseId },
+        select: { nombre: true, precioCursoCompleto: true, precioMensual: true },
+      })
+    : null;
+
+  const propios = {
+    CURSO_COMPLETO: curso?.precioCursoCompleto,
+    MENSUALIDAD: curso?.precioMensual,
+  };
+
   return Object.entries(env.precios)
-    .filter(([, valor]) => valor && valor > 0)
-    .map(([tipo, valor]) => ({ tipo, valor }));
+    .map(([tipo, general]) => ({
+      tipo,
+      valor: propios[tipo] && propios[tipo] > 0 ? propios[tipo] : general,
+    }))
+    .filter((o) => o.valor && o.valor > 0);
 }
 
 /**
@@ -71,17 +98,22 @@ export async function crearCobro({ tipo, courseId, moduleId, classId, studentId,
     throw ApiError.badRequest('Para cobrar un módulo suelto hay que indicar cuál es');
   }
 
-  const valor = precioDe(tipo);
-  const centavos = aCentavos(valor);
-
   // Se comprueba que lo que dicen comprar existe de verdad, y de paso se saca
-  // su nombre para el concepto: lo que vera en el extracto de la tarjeta.
+  // su nombre para el concepto —lo que vera en el extracto de la tarjeta— y su
+  // precio, que puede ser distinto del general.
   let detalle = '';
+  let cursoDelCobro = null;
   if (courseId) {
-    const curso = await prisma.course.findFirst({ where: { id: courseId, activo: true }, select: { nombre: true } });
-    if (!curso) throw ApiError.notFound('Ese curso no existe o ya no se ofrece');
-    detalle = curso.nombre;
+    cursoDelCobro = await prisma.course.findFirst({
+      where: { id: courseId, activo: true },
+      select: { nombre: true, precioCursoCompleto: true, precioMensual: true },
+    });
+    if (!cursoDelCobro) throw ApiError.notFound('Ese curso no existe o ya no se ofrece');
+    detalle = cursoDelCobro.nombre;
   }
+
+  const valor = precioDe(tipo, cursoDelCobro);
+  const centavos = aCentavos(valor);
   if (classId) {
     const clase = await prisma.class.findUnique({ where: { id: classId }, select: { nombre: true } });
     if (!clase) throw ApiError.notFound('Esa clase no existe');

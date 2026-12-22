@@ -51,15 +51,21 @@ const checkoutSchema = z.object({
  * desde fuera si la pasarela esta cobrando de verdad o sigue en pruebas. Es la
  * diferencia entre creer que se hizo el cambio y saberlo.
  */
-router.get('/precios', (_req, res) => {
-  res.json({
-    activo: env.wompi.configurado,
-    ambiente: env.wompi.ambiente,
-    cobraDeVerdad: env.wompi.ambiente === 'prod',
-    moneda: 'COP',
-    opciones: catalogoDePrecios(),
-  });
-});
+router.get(
+  '/precios',
+  asyncHandler(async (req, res) => {
+    res.json({
+      activo: env.wompi.configurado,
+      ambiente: env.wompi.ambiente,
+      cobraDeVerdad: env.wompi.ambiente === 'prod',
+      moneda: 'COP',
+      // Con `courseId` se devuelven los precios de ese curso. Sin el, los
+      // generales. La pagina de un curso tiene que mostrar SU precio: uno que
+      // cambiara al llegar a la pasarela seria peor que no mostrarlo.
+      opciones: await catalogoDePrecios(req.query.courseId ?? null),
+    });
+  }),
+);
 
 /**
  * Crea un cobro. Abierto sin sesion, asi que lleva freno: un formulario de
