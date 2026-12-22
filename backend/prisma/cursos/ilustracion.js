@@ -48,6 +48,12 @@
 
 export const curso = {
   nombre: 'Ilustración digital',
+  /**
+   * Como se llamo antes. Sin esto, `--actualizar` buscaria "Ilustración
+   * digital", no lo encontraria y crearia un curso duplicado al lado del que
+   * ya existe. No es una columna: el importador la usa y la descarta.
+   */
+  nombresAnteriores: ['Ilustración digital en iPad'],
   descripcion:
     'Aprende a dibujar en digital: 4 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con una ilustración completa: un personaje propio dentro de su escena, que además se despide guiñando un ojo en un GIF animado. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
   duracionMeses: 4,

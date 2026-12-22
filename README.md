@@ -436,10 +436,24 @@ Dos decisiones del importador:
   clases que ya están se dejan como estén. Una vez importado, manda la plataforma. Volver a
   ejecutarlo solo añade lo que falte, así que sirve para completar un curso a medias.
 
-  El reverso de esa moneda: **cambiar el fichero no actualiza un curso ya importado.** Para que
-  un cambio de texto llegue a un curso que ya existe hay que editarlo en la plataforma, o
-  borrarlo y volver a importarlo. Es a propósito: lo contrario significaría que un despliegue
-  puede deshacer lo que el administrador escribió a mano.
+- **Salvo con `--actualizar`**, que invierte esa regla a propósito:
+
+  ```bash
+  npm run curso -w backend -- ilustracion --actualizar
+  ```
+
+  Entonces manda el fichero: se reescriben el nombre, la descripción, la duración y los textos
+  de los módulos y clases que ya existían. Hizo falta porque un curso cambia después de
+  importarlo —le crecen módulos, se le corrige el nombre— y sin esto la única salida era
+  borrarlo y reimportarlo. **Y eso no funciona en cuanto hay alumnos**: un curso con grupos no se
+  puede borrar, la clave foránea lo impide.
+
+  Nunca borra nada: ni módulos, ni clases, ni los precios, que los pone el administrador y el
+  fichero no conoce. Sin la bandera, el importador avisa de que existe en vez de callar.
+
+- **`nombresAnteriores`** en el fichero del curso lista sus nombres viejos. Sin eso, renombrar un
+  curso en el fichero crearía un duplicado en lugar de renombrar el que ya está. Ojo: renombrar
+  cambia su dirección pública, así que los enlaces que ya hayas repartido dejan de servir.
 
 ### Cada curso tiene su propia página pública
 
