@@ -247,7 +247,42 @@ router.post(
         },
       });
 
-      return { user, student };
+      /**
+       * Si ya habia pagado en linea, ese dinero estaba cobrado pero sin pago
+       * contable: un pago pertenece obligatoriamente a un alumno, y hasta
+       * ahora no habia alumno. Este es el momento en que lo hay.
+       *
+       * Se enlaza en vez de crear uno nuevo para que no se cuente dos veces: el
+       * resumen financiero suma los cobros sin pago asignado, y en cuanto este
+       * queda enlazado deja de aparecer ahi.
+       */
+      const cobrados = await tx.charge.findMany({
+        where: { leadId: lead.id, estado: 'APROBADO', paymentId: null },
+      });
+
+      for (const cobro of cobrados) {
+        const pago = await tx.payment.create({
+          data: {
+            studentId: student.id,
+            monto: cobro.centavos / 100,
+            fecha: cobro.updatedAt,
+            metodoPago: 'TARJETA',
+            tipo: cobro.tipo,
+            periodoCubierto: cobro.periodoCubierto,
+            concepto: cobro.concepto,
+            nota: `Pagado en línea antes de crear la cuenta · ${cobro.referencia}`,
+            courseId: cobro.courseId,
+            moduleId: cobro.moduleId,
+            classId: cobro.classId,
+          },
+        });
+        await tx.charge.update({
+          where: { id: cobro.id },
+          data: { paymentId: pago.id, studentId: student.id },
+        });
+      }
+
+      return { user, student, cobrosEnlazados: cobrados.length };
     });
 
     await sincronizarAccesos(creado.student.id, estudiante.courseIds, req.user.id);

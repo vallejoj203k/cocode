@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, descargarArchivo } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useFetch } from '../../hooks/useApi.js';
@@ -49,8 +50,39 @@ function Balance() {
 
   return (
     <>
+      {/*
+        Dinero que ya entro por la pasarela y cuya familia todavia no tiene
+        cuenta. Sale arriba del todo porque no es informativo: es una tarea
+        pendiente, y mientras no se haga esa familia pago y no tiene su curso.
+      */}
+      {totales.sinAsignar?.cuantos > 0 && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4">
+          <p className="text-sm text-amber-900">
+            <strong>
+              {totales.sinAsignar.cuantos} pago{totales.sinAsignar.cuantos > 1 ? 's' : ''} en línea
+              sin asignar
+            </strong>{' '}
+            por {formatoMoneda(totales.sinAsignar.monto)}. Ya cobraste ese dinero, pero esas
+            familias todavía no tienen cuenta ni acceso a su curso.
+          </p>
+          <Link to="/interesados" className="btn-secondary whitespace-nowrap text-xs">
+            Crearles la cuenta
+          </Link>
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-3">
-        <Tarjeta titulo="Ingresos (12 meses)" valor={formatoMoneda(totales.ingresos)} icono="ingresos" tono="verde" />
+        <Tarjeta
+          titulo="Ingresos (12 meses)"
+          valor={formatoMoneda(totales.ingresos)}
+          detalle={
+            totales.sinAsignar?.cuantos
+              ? `Incluye ${formatoMoneda(totales.sinAsignar.monto)} cobrado en línea sin asignar`
+              : undefined
+          }
+          icono="ingresos"
+          tono="verde"
+        />
         <Tarjeta titulo="Gastos (12 meses)" valor={formatoMoneda(totales.gastos)} icono="gastos" tono="rojo" />
         <Tarjeta
           titulo="Balance"
