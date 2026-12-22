@@ -131,6 +131,14 @@ model Lead {
   edadEstudiante   Int?
   mensaje          String?
   estado           LeadEstado @default(NUEVO)
+  /// Cuando se confirmo un pago suyo en linea.
+  ///
+  /// Se guarda aqui, aunque el dato ya este en sus cobros, porque es lo que
+  /// permite ordenar la lista contra TODA la tabla: con el dato solo en la
+  /// relacion habria que traer todos los interesados para saber quien pago, y
+  /// quien pagara mas alla de los primeros cien quedaria invisible. Alguien
+  /// que puso su tarjeta no puede depender de caer en la primera pagina.
+  pagoConfirmadoEn DateTime?
   /// Notas privadas del vendedor sobre la gestion.
   notas            String?
   contactadoEn     DateTime?

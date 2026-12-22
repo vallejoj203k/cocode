@@ -297,6 +297,9 @@ export async function aplicarResultado(transaccion) {
         data: {
           notas: `PAGÓ EN LÍNEA: ${cobro.concepto} · ${cobro.referencia}`,
           estado: 'CONTACTADO',
+          // Se guarda tambien aqui para poder ordenar la lista contra toda la
+          // tabla: quien pago no puede depender de caer en la primera pagina.
+          pagoConfirmadoEn: new Date(),
         },
       });
     }

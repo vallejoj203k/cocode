@@ -366,11 +366,16 @@ function FichaInteresado({ lead, cursos, onCerrar, onGuardado }) {
 export default function Interesados() {
   const [filtro, setFiltro] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  // La lista crecia en silencio: mostraba cien y no decia que hubiera mas, asi
+  // que un interesado podia sencillamente no existir para quien mira.
+  const [pagina, setPagina] = useState(1);
+  const POR_PAGINA = 50;
   const { data, cargando, error, recargar } = useFetch('/leads', {
     estado: filtro === 'PAGARON' ? '' : filtro,
     pago: filtro === 'PAGARON' ? 'true' : '',
     search: busqueda,
-    limit: 100,
+    limit: POR_PAGINA,
+    page: pagina,
   });
   const { data: cursos } = useFetch('/curriculum/courses', { activo: 'true' });
   const [abierto, setAbierto] = useState(null);
@@ -381,6 +386,9 @@ export default function Interesados() {
 
   const leads = data?.items ?? [];
   const resumen = data?.resumen ?? {};
+  const total = data?.meta?.total ?? leads.length;
+  const paginas = data?.meta?.totalPages ?? 1;
+  const desde = total === 0 ? 0 : (pagina - 1) * POR_PAGINA + 1;
 
   return (
     <>
@@ -406,7 +414,10 @@ export default function Interesados() {
         */}
         <button
           type="button"
-          onClick={() => setFiltro(filtro === 'PAGARON' ? '' : 'PAGARON')}
+          onClick={() => {
+            setFiltro(filtro === 'PAGARON' ? '' : 'PAGARON');
+            setPagina(1);
+          }}
           className="text-left"
         >
           <Tarjeta
@@ -424,7 +435,15 @@ export default function Interesados() {
           />
         </button>
         {ESTADOS.map((e) => (
-          <button key={e.id} type="button" onClick={() => setFiltro(filtro === e.id ? '' : e.id)} className="text-left">
+          <button
+            key={e.id}
+            type="button"
+            onClick={() => {
+              setFiltro(filtro === e.id ? '' : e.id);
+              setPagina(1);
+            }}
+            className="text-left"
+          >
             <Tarjeta
               titulo={e.etiqueta}
               valor={resumen[e.id] ?? 0}
@@ -440,7 +459,10 @@ export default function Interesados() {
         className="input mt-6 max-w-md"
         placeholder="Buscar por nombre, teléfono o correo..."
         value={busqueda}
-        onChange={(e) => setBusqueda(e.target.value)}
+        onChange={(e) => {
+          setBusqueda(e.target.value);
+          setPagina(1);
+        }}
       />
 
       {leads.length === 0 ? (
@@ -513,6 +535,37 @@ export default function Interesados() {
               ))}
             </tbody>
           </table>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
+            <p className="text-sm text-slate-500">
+              {total === 0
+                ? 'Sin interesados'
+                : `${desde}–${desde + leads.length - 1} de ${total} interesados`}
+            </p>
+            {paginas > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className="btn-secondary text-xs"
+                  disabled={pagina <= 1}
+                  onClick={() => setPagina((n) => Math.max(1, n - 1))}
+                >
+                  Anteriores
+                </button>
+                <span className="text-xs text-slate-500">
+                  Página {pagina} de {paginas}
+                </span>
+                <button
+                  type="button"
+                  className="btn-secondary text-xs"
+                  disabled={pagina >= paginas}
+                  onClick={() => setPagina((n) => n + 1)}
+                >
+                  Siguientes
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
