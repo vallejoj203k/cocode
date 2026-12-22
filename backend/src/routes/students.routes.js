@@ -25,6 +25,9 @@ const studentSchema = z.object({
   acudienteNombre: z.string().optional().nullable(),
   acudienteTelefono: z.string().optional().nullable(),
   acudienteEmail: z.string().email('Email de acudiente invalido').optional().nullable().or(z.literal('')),
+  /// Las clases son en linea y ya hay familias fuera de Colombia: sin esto no
+  /// se sabe a que hora les queda bien la clase.
+  pais: z.string().max(60).optional().nullable().or(z.literal('')),
   notas: z.string().optional().nullable(),
   userId: z.string().optional().nullable(),
   activo: z.boolean().optional(),
@@ -126,7 +129,47 @@ router.get(
       where: { AND: [{ id: req.params.id }, scope] },
       include: {
         user: { select: { id: true, nombre: true, email: true } },
-        accesos: { include: { course: { select: { id: true, nombre: true } } } },
+        // Los tres niveles de acceso: curso entero, modulo suelto o clase
+        // suelta. Hacen falta los tres para saber cuantas clases tiene pagadas.
+        accesos: {
+          include: {
+            course: { select: { id: true, nombre: true, _count: { select: { modulos: true } } } },
+            module: {
+              select: {
+                id: true,
+                numero: true,
+                nombre: true,
+                course: { select: { id: true, nombre: true } },
+                _count: { select: { clases: true } },
+              },
+            },
+            clase: {
+              select: {
+                id: true,
+                numeroClase: true,
+                nombre: true,
+                module: { select: { nombre: true, course: { select: { id: true, nombre: true } } } },
+              },
+            },
+          },
+        },
+        pagos: {
+          orderBy: { fecha: 'desc' },
+          take: 50,
+          include: { course: { select: { id: true, nombre: true } } },
+        },
+        cobros: {
+          orderBy: { createdAt: 'desc' },
+          take: 20,
+          select: {
+            referencia: true,
+            concepto: true,
+            centavos: true,
+            estado: true,
+            metodoPago: true,
+            createdAt: true,
+          },
+        },
         inscripciones: {
           include: {
             group: {
@@ -157,6 +200,35 @@ router.get(
     const totalAsistencias = student.asistencias.length;
     const presentes = student.asistencias.filter((a) => a.asistio).length;
 
+    /**
+     * Cuantas clases tiene habilitadas de verdad.
+     *
+     * Un acceso puede venir de tres sitios y hay que contarlos distinto: el de
+     * un curso entero vale por todas sus clases, el de un modulo por las suyas,
+     * y el de una clase suelta por una. Se cuentan los ids para no sumar dos
+     * veces la misma clase cuando alguien tiene el curso Y una clase suelta del
+     * mismo curso, que pasa cuando primero compro una y luego el curso entero.
+     */
+    const cursosConAcceso = student.accesos.filter((a) => a.courseId).map((a) => a.courseId);
+    const clasesDeEsosCursos = cursosConAcceso.length
+      ? await prisma.class.findMany({
+          where: { module: { courseId: { in: cursosConAcceso } } },
+          select: { id: true },
+        })
+      : [];
+    const modulosSueltos = student.accesos.filter((a) => a.moduleId && !cursosConAcceso.length).map((a) => a.moduleId);
+    const clasesDeEsosModulos = modulosSueltos.length
+      ? await prisma.class.findMany({ where: { moduleId: { in: modulosSueltos } }, select: { id: true } })
+      : [];
+
+    const idsClases = new Set([
+      ...clasesDeEsosCursos.map((c) => c.id),
+      ...clasesDeEsosModulos.map((c) => c.id),
+      ...student.accesos.filter((a) => a.classId).map((a) => a.classId),
+    ]);
+
+    const totalPagado = student.pagos.reduce((acc, p) => acc + Number(p.monto), 0);
+
     res.json({
       ...toJSON(student),
       resumen: {
@@ -164,6 +236,10 @@ router.get(
         asistencias: presentes,
         inasistencias: totalAsistencias - presentes,
         porcentajeAsistencia: totalAsistencias ? Math.round((presentes / totalAsistencias) * 100) : null,
+        clasesConAcceso: idsClases.size,
+        cursosConAcceso: new Set(cursosConAcceso).size,
+        totalPagado,
+        ultimoPago: student.pagos[0]?.fecha ?? null,
       },
     });
   }),
@@ -176,6 +252,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const { courseIds, ...data } = req.body;
     if (data.acudienteEmail === '') data.acudienteEmail = null;
+    if (data.pais === '') data.pais = null;
 
     const student = await prisma.student.create({ data });
     if (courseIds?.length) await sincronizarAccesos(student.id, courseIds, req.user.id);
@@ -191,6 +268,7 @@ router.patch(
   asyncHandler(async (req, res) => {
     const { courseIds, ...data } = req.body;
     if (data.acudienteEmail === '') data.acudienteEmail = null;
+    if (data.pais === '') data.pais = null;
 
     const student = await prisma.student.update({ where: { id: req.params.id }, data });
     // Se envia la lista completa: lo que no venga se revoca.

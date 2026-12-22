@@ -56,6 +56,21 @@ export async function crearCobro({ tipo, courseId, moduleId, classId, studentId,
     );
   }
 
+  /**
+   * Una clase o un modulo sueltos hay que decir CUALES.
+   *
+   * Sin esta comprobacion, un cobro de tipo CLASE sin `classId` se creaba, se
+   * cobraba y no concedia acceso a nada: el acceso se otorga sobre el id, y no
+   * habia id. Dinero cobrado a cambio de nada, sin error por ninguna parte.
+   * Es el peor tipo de fallo que puede tener un cobro.
+   */
+  if (tipo === 'CLASE' && !classId) {
+    throw ApiError.badRequest('Para cobrar una clase suelta hay que indicar cuál es');
+  }
+  if (tipo === 'MODULO' && !moduleId) {
+    throw ApiError.badRequest('Para cobrar un módulo suelto hay que indicar cuál es');
+  }
+
   const valor = precioDe(tipo);
   const centavos = aCentavos(valor);
 

@@ -43,9 +43,22 @@ const checkoutSchema = z.object({
     .optional(),
 });
 
-/** Que se puede comprar hoy y a que precio. */
+/**
+ * Que se puede comprar hoy y a que precio.
+ *
+ * Devuelve tambien el ambiente. No es un dato secreto —el prefijo de la llave
+ * publica ya lo delata, y esa llave viaja en el HTML— y sirve para comprobar
+ * desde fuera si la pasarela esta cobrando de verdad o sigue en pruebas. Es la
+ * diferencia entre creer que se hizo el cambio y saberlo.
+ */
 router.get('/precios', (_req, res) => {
-  res.json({ activo: env.wompi.configurado, moneda: 'COP', opciones: catalogoDePrecios() });
+  res.json({
+    activo: env.wompi.configurado,
+    ambiente: env.wompi.ambiente,
+    cobraDeVerdad: env.wompi.ambiente === 'prod',
+    moneda: 'COP',
+    opciones: catalogoDePrecios(),
+  });
 });
 
 /**
