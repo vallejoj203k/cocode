@@ -231,6 +231,16 @@ function FichaInteresado({ lead, cursos, onCerrar, onGuardado }) {
           )}
         </dl>
 
+        {(lead.cobros ?? []).length > 0 && !lead.user && (
+          <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
+            <strong>Ya pagó en línea.</strong>{' '}
+            {lead.cobros
+              .map((c) => `${c.concepto} · $${(c.centavos / 100).toLocaleString('es-CO')}`)
+              .join(' · ')}
+            . Al crearle la cuenta, ese pago queda registrado a nombre del alumno.
+          </div>
+        )}
+
         <MensajeError error={error} />
 
         {lead.user ? (
@@ -357,7 +367,8 @@ export default function Interesados() {
   const [filtro, setFiltro] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const { data, cargando, error, recargar } = useFetch('/leads', {
-    estado: filtro,
+    estado: filtro === 'PAGARON' ? '' : filtro,
+    pago: filtro === 'PAGARON' ? 'true' : '',
     search: busqueda,
     limit: 100,
   });
@@ -387,7 +398,31 @@ export default function Interesados() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {/*
+          Primero los que pagaron. Es lo unico de esta pantalla donde ya hay
+          dinero de por medio: esa familia puso su tarjeta y todavia no tiene
+          acceso a su curso.
+        */}
+        <button
+          type="button"
+          onClick={() => setFiltro(filtro === 'PAGARON' ? '' : 'PAGARON')}
+          className="text-left"
+        >
+          <Tarjeta
+            titulo="Pagaron"
+            valor={resumen.PAGARON ?? 0}
+            detalle={
+              filtro === 'PAGARON'
+                ? 'Filtrando por este estado'
+                : (resumen.PAGARON ?? 0) > 0
+                  ? '¡Créales la cuenta ya!'
+                  : 'Nadie pendiente'
+            }
+            icono="dinero"
+            tono={(resumen.PAGARON ?? 0) > 0 ? 'verde' : undefined}
+          />
+        </button>
         {ESTADOS.map((e) => (
           <button key={e.id} type="button" onClick={() => setFiltro(filtro === e.id ? '' : e.id)} className="text-left">
             <Tarjeta
@@ -459,7 +494,14 @@ export default function Interesados() {
                   </td>
                   <td className="text-slate-600">{l.course?.nombre ?? '—'}</td>
                   <td>
-                    <Badge tono={tono(l.estado)}>{etiqueta(l.estado)}</Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(l.cobros ?? []).length > 0 && !l.user && (
+                        <Badge tono="verde">
+                          Pagó ${(l.cobros[0].centavos / 100).toLocaleString('es-CO')}
+                        </Badge>
+                      )}
+                      <Badge tono={tono(l.estado)}>{etiqueta(l.estado)}</Badge>
+                    </div>
                   </td>
                   <td className="text-xs text-slate-500">{formatoFecha(l.createdAt)}</td>
                   <td>
