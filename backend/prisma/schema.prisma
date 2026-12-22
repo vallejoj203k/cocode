@@ -36,6 +36,15 @@ enum ClassStatus {
   CANCELADA
 }
 
+/// En que punto esta un intento de cobro por la pasarela.
+enum ChargeStatus {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+  ANULADO
+  ERROR
+}
+
 enum EnrollmentStatus {
   ACTIVO
   RETIRADO
@@ -135,6 +144,8 @@ model Lead {
   atendidoPorId String?
   atendidoPor   User?   @relation("LeadHandler", fields: [atendidoPorId], references: [id], onDelete: SetNull)
 
+  cobros Charge[]
+
   /// Cuenta creada a partir de este interesado, cuando se matricula.
   userId String?
   user   User?   @relation("LeadAccount", fields: [userId], references: [id], onDelete: SetNull)
@@ -154,6 +165,9 @@ model Student {
   acudienteNombre   String?
   acudienteTelefono String?
   acudienteEmail    String?
+  /// Codigo ISO del pais, por ejemplo "CO". Las clases son en linea y ya hay
+  /// familias fuera de Colombia: sin esto no se sabe a que hora les queda bien.
+  pais              String?
   notas             String?
   activo            Boolean   @default(true)
   createdAt         DateTime  @default(now())
@@ -167,6 +181,7 @@ model Student {
   asistencias   Attendance[]
   pagos         Payment[]
   accesos       StudentAccess[]
+  cobros        Charge[]
 
   @@index([userId])
   @@index([activo])
@@ -283,6 +298,7 @@ model Course {
   accesos     StudentAccess[]
   pagos       Payment[]
   interesados Lead[]
+  cobros      Charge[]
 
   @@index([orden])
   @@map("courses")
@@ -306,6 +322,7 @@ model Module {
   clases  Class[]
   accesos StudentAccess[]
   pagos   Payment[]
+  cobros  Charge[]
 
   // La numeracion es por curso: cada curso tiene su propio modulo 1.
   @@unique([courseId, numero])
@@ -331,6 +348,7 @@ model Class {
   progreso GroupProgress[]
   accesos  StudentAccess[]
   pagos    Payment[]
+  cobros   Charge[]
 
   @@unique([moduleId, numeroClase])
   @@index([moduleId])
@@ -405,6 +423,67 @@ model Suggestion {
 // Modulo financiero (solo ADMIN)
 // ---------------------------------------------------------------------------
 
+/// Un intento de cobro por la pasarela de pagos.
+///
+/// **Por que no se reutiliza Payment.** Payment es el registro contable: suma
+/// al balance, descuenta de la cartera y habilita contenido. Un intento
+/// rechazado o a medias no es nada de eso. Si los intentos vivieran en Payment,
+/// un pago fallido ensuciaria las finanzas, y filtrarlos por estado en cada
+/// consulta es justo la clase de detalle que se olvida una vez y descuadra el
+/// mes entero.
+///
+/// Asi que aqui se guarda el intento, y SOLO cuando Wompi confirma que quedo
+/// aprobado se crea el Payment correspondiente. `paymentId` los enlaza.
+model Charge {
+  id        String       @id @default(cuid())
+  /// La referencia que viaja a Wompi. Unica de por vida: para ellos, dos
+  /// transacciones con la misma referencia son la misma.
+  referencia String      @unique
+  centavos  Int
+  moneda    String       @default("COP")
+  concepto  String
+  estado    ChargeStatus @default(PENDIENTE)
+
+  /// Que se esta comprando, con la misma clasificacion que un pago.
+  tipo     PaymentType @default(MENSUALIDAD)
+  periodoCubierto String?
+  courseId String?
+  course   Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  moduleId String?
+  module   Module? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  classId  String?
+  clase    Class?  @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  /// Quien paga. Puede ser una familia que ya existe...
+  studentId String?
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  /// ...o alguien que todavia no es cliente y llego desde la pagina del curso.
+  leadId String?
+  lead   Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  /// Datos de quien pago, tal y como los dio en la pasarela.
+  pagadorNombre   String?
+  pagadorEmail    String?
+  pagadorTelefono String?
+
+  /// Lo que devuelve Wompi.
+  wompiTransaccionId String? @unique
+  wompiEstado        String?
+  metodoPago         String?
+
+  /// El pago contable que se creo al aprobarse. Vacio mientras no lo este.
+  paymentId String?  @unique
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  comprobanteEnviadoEn DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([estado])
+  @@index([createdAt])
+  @@map("charges")
+}
+
 model Payment {
   id              String        @id @default(cuid())
   monto           Decimal       @db.Decimal(12, 2)
@@ -432,6 +511,7 @@ model Payment {
   clase    Class?  @relation(fields: [classId], references: [id], onDelete: SetNull)
 
   accesos StudentAccess[]
+  cobro   Charge?
 
   registradoPorId String?
   registradoPor   User?   @relation("PaymentRecorder", fields: [registradoPorId], references: [id], onDelete: SetNull)

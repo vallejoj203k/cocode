@@ -11,6 +11,7 @@ import dashboardRoutes from './dashboard.routes.js';
 import leadsRoutes from './leads.routes.js';
 import publicRoutes from './public.routes.js';
 import mantenimientoRoutes from './mantenimiento.routes.js';
+import pagosRoutes from './pagos.routes.js';
 
 const router = Router();
 
@@ -31,6 +32,7 @@ router.get('/', (_req, res) => {
       '/api/dashboard',
       '/api/leads',
       '/api/mantenimiento',
+      '/api/pagos (checkout y webhook de Wompi)',
       '/api/public (sin sesion)',
     ],
   });
@@ -38,6 +40,9 @@ router.get('/', (_req, res) => {
 
 // Sin autenticacion: la pagina de venta y el formulario de interesados.
 router.use('/public', publicRoutes);
+
+// Cobros: el checkout y el webhook no llevan sesion, cada uno por su razon.
+router.use('/pagos', pagosRoutes);
 
 router.use('/auth', authRoutes);
 router.use('/leads', leadsRoutes);

@@ -75,7 +75,46 @@ export const env = {
    * (ej. 573001234567). Si no esta puesto, la portada no muestra los botones de
    * WhatsApp: es mejor no ofrecer un canal que llevar a un numero inventado.
    */
+  // Direccion publica del sitio, para los enlaces canonicos y el sitemap. Sin
+  // ella se deduce de la peticion, que sirve en desarrollo pero en produccion
+  // hace que el dominio con www y el de sin www se declaren canonicos cada uno
+  // de si mismo: Google ve dos sitios distintos con el mismo contenido.
+  sitioUrl: (process.env.SITIO_URL ?? '').replace(/\/$/, '') || null,
   whatsapp: (process.env.WHATSAPP_NUMERO ?? '').replace(/[^0-9]/g, '') || null,
   // Valor mensual de referencia del curso, usado por el estado de cartera.
   mensualidad: Number(process.env.VALOR_MENSUALIDAD ?? 120000),
+
+  /**
+   * Precios de lo que se puede comprar en linea. Solo la mensualidad tiene
+   * valor por defecto, porque ya existia. Los demas se ofrecen unicamente si
+   * estan configurados: un curso sin precio no se puede vender, y es mejor no
+   * mostrar el boton que cobrar una cifra inventada.
+   */
+  precios: {
+    MENSUALIDAD: Number(process.env.VALOR_MENSUALIDAD ?? 120000),
+    CURSO_COMPLETO: process.env.VALOR_CURSO_COMPLETO ? Number(process.env.VALOR_CURSO_COMPLETO) : null,
+    MODULO: process.env.VALOR_MODULO ? Number(process.env.VALOR_MODULO) : null,
+    CLASE: process.env.VALOR_CLASE ? Number(process.env.VALOR_CLASE) : null,
+  },
+
+  /**
+   * Wompi. La llave publica viaja al navegador a proposito —es publica—; los
+   * tres secretos no salen nunca del servidor.
+   */
+  wompi: {
+    ambiente: process.env.WOMPI_AMBIENTE === 'prod' ? 'prod' : 'test',
+    publicKey: process.env.WOMPI_PUBLIC_KEY ?? null,
+    privateKey: process.env.WOMPI_PRIVATE_KEY ?? null,
+    integritySecret: process.env.WOMPI_INTEGRITY_SECRET ?? null,
+    eventsSecret: process.env.WOMPI_EVENTS_SECRET ?? null,
+    get configurado() {
+      return Boolean(this.publicKey && this.integritySecret && this.eventsSecret);
+    },
+    get apiUrl() {
+      return this.ambiente === 'prod' ? 'https://production.wompi.co/v1' : 'https://sandbox.wompi.co/v1';
+    },
+    get checkoutUrl() {
+      return 'https://checkout.wompi.co/p/';
+    },
+  },
 };

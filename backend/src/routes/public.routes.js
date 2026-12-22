@@ -14,6 +14,7 @@ import { env } from '../config/env.js';
 import { ApiError, asyncHandler } from '../lib/http.js';
 import { toJSON } from '../lib/serialize.js';
 import { validate } from '../middleware/validate.js';
+import { aSlug } from '../lib/slug.js';
 
 const router = Router();
 
@@ -61,22 +62,6 @@ const limiteInteresados = rateLimit({
 router.get('/config', (_req, res) => {
   res.json({ whatsapp: env.whatsapp });
 });
-
-/**
- * Direccion legible para la pagina publica de cada curso. Se calcula del nombre
- * en vez de guardarse: con siete cursos no compensa una columna y una migracion,
- * y asi renombrar un curso arregla tambien su direccion.
- *
- * El precio de calcularlo: cambiar el nombre rompe los enlaces que alguien ya
- * haya compartido. Si algun dia se reparten enlaces en volumen, toca guardarlo.
- */
-const aSlug = (nombre) =>
-  nombre
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 
 /** Cursos que se ofrecen, con lo justo para decidir si interesan. */
 router.get(
