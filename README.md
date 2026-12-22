@@ -392,6 +392,7 @@ Un curso de la casa son **11 módulos × 4 clases = 44 clases** de una hora, una
 npm run curso unity          # en local
 npm run curso web
 npm run curso blender
+npm run curso diseno
 ```
 
 En producción, desde la **Console** del servicio en Railway:
@@ -408,6 +409,7 @@ misma forma que `prisma/curriculum.js`. Para añadir otro, se copia uno y se cam
 | `unity.js`   | Videojuegos con Unity     | 12 a 18    |
 | `web.js`     | Páginas web desde cero    | 12 a 16    |
 | `blender.js` | Animación 3D con Blender  | 13 a 17    |
+| `diseno.js`  | Diseño digital con Figma  | 13 a 17    |
 
 Dos decisiones del importador:
 
@@ -858,7 +860,7 @@ sirviendo `frontend/dist`, la variable `VITE_API_URL` con la URL pública del ba
 | `npm run db:push`     | Sincroniza el esquema sin migración (prototipado)    |
 | `npm run db:seed`     | Siembra currículo, admin y datos de ejemplo          |
 | `npm run db:limpiar`  | Simula el borrado de los datos de ejemplo            |
-| `npm run curso unity` | Importa un curso completo desde `backend/prisma/cursos/` (`unity`, `web`, `blender`) |
+| `npm run curso unity` | Importa un curso completo desde `backend/prisma/cursos/` (`unity`, `web`, `blender`, `diseno`) |
 | `SEED_ON_START=true`  | Variable que hace que el arranque siembre la base    |
 | `npm run db:generate` | Regenera el cliente de Prisma                        |
 
@@ -871,7 +873,7 @@ backend/
   prisma/
     schema.prisma      modelo de datos
     curriculum.js      los 11 módulos y sus 44 clases del curso de Python
-    cursos/            cursos importables (unity, web, blender) y su importador
+    cursos/            cursos importables (unity, web, blender, diseno) y su importador
     seed.js            siembra idempotente
   src/
     app.js, server.js  arranque de Express
