@@ -461,6 +461,42 @@ la página.
 El temario se renderiza **sin animación de entrada**, al revés que el resto de la página: es el
 argumento de venta y no debe depender de que el navegador dispare un observador.
 
+### Salir en Google
+
+El frontend es **una sola página**: el servidor manda siempre el mismo `index.html` y el navegador
+decide después qué pintar. Sin trabajo en el servidor, eso significa que todas las direcciones del
+sitio llegan con el mismo título y la misma descripción. Google acaba ejecutando el JavaScript y
+viendo el contenido, pero el rastreador de WhatsApp no: compartir el enlace de un curso mostraba
+la vista previa genérica de la portada.
+
+`backend/src/lib/seo.js` reescribe la cabecera **antes de enviar el HTML**, según la ruta pedida.
+No es renderizar la página en el servidor — el contenido lo sigue pintando el navegador — es lo
+justo para que quien solo lee la cabecera entienda de qué va cada dirección:
+
+| Ruta | Qué recibe |
+| ---- | ---------- |
+| `/` | Título y descripción de la marca, datos estructurados `EducationalOrganization` |
+| `/cursos/:slug` | Título y descripción **de ese curso**, `og:url` propio y datos estructurados `Course` |
+| `/login`, `/curriculo`, `/finanzas`… | `noindex`: son la herramienta de trabajo, no pintan nada sin sesión |
+| Un curso que ya no existe | `noindex`, para que no se quede en el índice |
+
+Además se sirven **`/robots.txt`** y **`/sitemap.xml`**, este último generado de la base: lista la
+portada y los cursos activos, así que crear o archivar un curso actualiza lo que ve Google sin
+tocar nada.
+
+**Variable que conviene fijar: `SITIO_URL`** (por ejemplo `https://www.logicplusacademy.com`). Sin
+ella la dirección se deduce de la petición, lo que sirve en desarrollo pero en producción hace que
+el dominio con `www` y el de sin `www` se declaren canónicos cada uno de sí mismo, y Google vea dos
+sitios distintos con el mismo contenido.
+
+Un detalle que parece paranoia y no lo es: los textos que van dentro de un atributo HTML se
+**escapan**. Un curso con comillas en el nombre cerraría el atributo antes de tiempo y rompería la
+cabecera entera.
+
+Lo que el código no puede hacer por sí solo: dar de alta el sitio en **Google Search Console** y
+enviar allí el sitemap. Eso es una acción manual, y sin ella Google tarda mucho más en enterarse de
+que el sitio existe.
+
 ### Quién ve qué currículo
 
 El currículo no es público para cualquier usuario con sesión: un estudiante solo ve los cursos
@@ -686,6 +722,8 @@ En el proyecto, **+ New → Database → PostgreSQL**. Sin esto el servicio no a
 | `JWT_SECRET`          | una clave larga: `openssl rand -base64 48`    |
 | `NODE_ENV`            | `production`                                  |
 | `CORS_ORIGINS`        | `*`                                           |
+| `SITIO_URL`           | la dirección pública, ej. `https://www.tudominio.com` |
+| `WHATSAPP_NUMERO`     | solo dígitos con indicativo, ej. `573001234567` |
 | `VALOR_MENSUALIDAD`   | el valor de la mensualidad, ej. `120000`      |
 | `SEED_ON_START`       | `true` **solo para el primer despliegue**     |
 | `SEED_DEMO`           | **no la pongas** (los datos de ejemplo son opcionales) |

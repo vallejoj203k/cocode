@@ -10,6 +10,7 @@ import { env } from './config/env.js';
 import routes from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { prisma } from './lib/prisma.js';
+import { baseDelSitio, inyectar, metaDeRuta, robots, sitemap } from './lib/seo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -64,10 +65,41 @@ export function createApp() {
   // En Railway el backend tambien sirve el build del frontend (un solo servicio).
   const frontendDist = path.resolve(__dirname, '../../frontend/dist');
   if (fs.existsSync(frontendDist)) {
-    app.use(express.static(frontendDist));
-    app.get('*', (req, res, next) => {
+    const indexHtml = path.join(frontendDist, 'index.html');
+
+    app.get('/robots.txt', (req, res) => {
+      res.type('text/plain').send(robots(baseDelSitio(req)));
+    });
+
+    app.get('/sitemap.xml', async (req, res, next) => {
+      try {
+        res.type('application/xml').send(await sitemap(baseDelSitio(req)));
+      } catch (error) {
+        next(error);
+      }
+    });
+
+    app.use(express.static(frontendDist, { index: false }));
+
+    /**
+     * Todo lo que no sea API ni un fichero del build recibe el index.html, pero
+     * con la cabecera reescrita segun la ruta: titulo, descripcion, enlace
+     * canonico y datos estructurados. Ver lib/seo.js para el porque.
+     *
+     * Si algo falla al componerla se manda el index.html tal cual: una
+     * cabecera generica es un problema de posicionamiento, pero una pagina que
+     * no carga es un problema de verdad.
+     */
+    app.get('*', async (req, res, next) => {
       if (req.path.startsWith('/api')) return next();
-      return res.sendFile(path.join(frontendDist, 'index.html'));
+      try {
+        const html = await fs.promises.readFile(indexHtml, 'utf8');
+        const meta = await metaDeRuta(req.path, baseDelSitio(req));
+        return res.type('html').send(inyectar(html, meta));
+      } catch (error) {
+        console.error('[seo] no se pudo componer la cabecera:', error.message);
+        return res.sendFile(indexHtml);
+      }
     });
   }
 

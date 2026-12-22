@@ -75,6 +75,11 @@ export const env = {
    * (ej. 573001234567). Si no esta puesto, la portada no muestra los botones de
    * WhatsApp: es mejor no ofrecer un canal que llevar a un numero inventado.
    */
+  // Direccion publica del sitio, para los enlaces canonicos y el sitemap. Sin
+  // ella se deduce de la peticion, que sirve en desarrollo pero en produccion
+  // hace que el dominio con www y el de sin www se declaren canonicos cada uno
+  // de si mismo: Google ve dos sitios distintos con el mismo contenido.
+  sitioUrl: (process.env.SITIO_URL ?? '').replace(/\/$/, '') || null,
   whatsapp: (process.env.WHATSAPP_NUMERO ?? '').replace(/[^0-9]/g, '') || null,
   // Valor mensual de referencia del curso, usado por el estado de cartera.
   mensualidad: Number(process.env.VALOR_MENSUALIDAD ?? 120000),
