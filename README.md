@@ -495,6 +495,19 @@ Además se sirven **`/robots.txt`** y **`/sitemap.xml`**, este último generado 
 portada y los cursos activos, así que crear o archivar un curso actualiza lo que ve Google sin
 tocar nada.
 
+### El precio de cada curso
+
+Los precios generales viven en variables de entorno (`VALOR_CURSO_COMPLETO`, `VALOR_MENSUALIDAD`…),
+pero **cada curso puede tener el suyo**, editable desde *Currículo → Editar curso*. En blanco se
+usa el general.
+
+Hizo falta cuando los cursos dejaron de durar todos lo mismo: uno de 3 módulos no puede costar lo
+que uno de 11, y un precio único obligaría a elegir cuál de los dos está mal.
+
+La página de cada curso pide **sus** precios (`/pagos/precios?courseId=…`), no los generales.
+Mostrar un precio que cambia al llegar a la pasarela sería peor que no mostrarlo: es cobrar lo que
+no se anunció. Hay prueba de que lo que se cobra coincide con lo que se muestra.
+
 **Variable que conviene fijar: `SITIO_URL`** (por ejemplo `https://www.logicplusacademy.com`). Sin
 ella la dirección se deduce de la petición, lo que sirve en desarrollo pero en producción hace que
 el dominio con `www` y el de sin `www` se declaren canónicos cada uno de sí mismo, y Google vea dos

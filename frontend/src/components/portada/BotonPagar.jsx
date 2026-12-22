@@ -19,7 +19,9 @@ import { Campo, ENTRADA } from './FormularioInteres.jsx';
  * lo calcula el servidor; el formulario solo lo transporta.
  */
 export default function BotonPagar({ curso }) {
-  const { data: precios } = useFetch('/pagos/precios');
+  // Los precios de ESTE curso, no los generales: mostrar uno que cambia al
+  // llegar a la pasarela seria peor que no mostrarlo.
+  const { data: precios } = useFetch('/pagos/precios', { courseId: curso.id });
   const [abierto, setAbierto] = useState(false);
   const [tipo, setTipo] = useState('CURSO_COMPLETO');
   const [datos, setDatos] = useState({ nombre: '', email: '', telefono: '' });

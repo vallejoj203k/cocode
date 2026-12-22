@@ -9,7 +9,14 @@ import Icono from '../Icono.jsx';
 
 const MODULO_VACIO = { numero: '', nombre: '', objetivo: '', descripcion: '' };
 const CLASE_VACIA = { numeroClase: '', nombre: '', objetivo: '', contenido: '', conceptosClave: '', recursosUrl: '' };
-const CURSO_VACIO = { nombre: '', descripcion: '', duracionMeses: '', edadSugerida: '' };
+const CURSO_VACIO = {
+  nombre: '',
+  descripcion: '',
+  duracionMeses: '',
+  edadSugerida: '',
+  precioCursoCompleto: '',
+  precioMensual: '',
+};
 
 export function FormularioCurso({ valorInicial, onCerrar, onGuardado }) {
   const [form, setForm] = useState(valorInicial ?? CURSO_VACIO);
@@ -27,6 +34,10 @@ export function FormularioCurso({ valorInicial, onCerrar, onGuardado }) {
         descripcion: form.descripcion || null,
         duracionMeses: form.duracionMeses === '' ? null : Number(form.duracionMeses),
         edadSugerida: form.edadSugerida || null,
+        // Vacio significa "usa el precio general", no "es gratis".
+        precioCursoCompleto:
+          form.precioCursoCompleto === '' ? null : Number(form.precioCursoCompleto),
+        precioMensual: form.precioMensual === '' ? null : Number(form.precioMensual),
       };
       if (editando) await api.patch(`/curriculum/courses/${valorInicial.id}`, cuerpo);
       else await api.post('/curriculum/courses', cuerpo);
@@ -79,6 +90,40 @@ export function FormularioCurso({ valorInicial, onCerrar, onGuardado }) {
             />
           </Campo>
         </div>
+
+        {/* Precios propios de este curso. Existen porque los cursos dejaron de
+            durar todos lo mismo: uno de tres meses no puede costar igual que
+            uno de once. En blanco se usa el valor general. */}
+        <fieldset className="mt-4 rounded-lg border border-slate-200 p-4">
+          <legend className="px-1 text-sm font-semibold text-slate-700">Precios de este curso</legend>
+          <p className="mb-3 text-xs text-slate-500">
+            Déjalos en blanco para usar los valores generales de la escuela.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo etiqueta="Curso completo" ayuda="Lo que cuesta pagarlo todo de una vez">
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                className="input"
+                placeholder="General"
+                value={form.precioCursoCompleto ?? ''}
+                onChange={(e) => setForm({ ...form, precioCursoCompleto: e.target.value })}
+              />
+            </Campo>
+            <Campo etiqueta="Mensualidad" ayuda="Lo que cuesta cada mes de este curso">
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                className="input"
+                placeholder="General"
+                value={form.precioMensual ?? ''}
+                onChange={(e) => setForm({ ...form, precioMensual: e.target.value })}
+              />
+            </Campo>
+          </div>
+        </fieldset>
 
         <MensajeError error={error} />
 
