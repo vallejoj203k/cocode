@@ -132,10 +132,19 @@ function Glifo({ id, color }) {
   }
 }
 
+/**
+ * Se prueban varias extensiones porque los kits de marca de cada empresa vienen
+ * en lo que les da la gana: unos en SVG, otros solo en PNG. Si solo buscaramos
+ * .svg, quien descargue el PNG oficial veria el glifo y no entenderia por que.
+ */
+const EXTENSIONES = ['svg', 'png', 'webp'];
+
 export default function IconoHerramienta({ id, size = 40, className = '' }) {
-  const [sinLogo, setSinLogo] = useState(false);
+  const [intento, setIntento] = useState(0);
   const h = HERRAMIENTAS[id];
   if (!h) return null;
+
+  const sinLogo = intento >= EXTENSIONES.length;
 
   return (
     <span
@@ -146,12 +155,13 @@ export default function IconoHerramienta({ id, size = 40, className = '' }) {
         <Glifo id={id} color={h.color} />
       ) : (
         <img
-          src={`/herramientas/${id}.svg`}
+          key={EXTENSIONES[intento]}
+          src={`/herramientas/${id}.${EXTENSIONES[intento]}`}
           alt={h.nombre}
           width={size}
           height={size}
           loading="lazy"
-          onError={() => setSinLogo(true)}
+          onError={() => setIntento((n) => n + 1)}
           className="h-full w-full object-contain"
         />
       )}
