@@ -420,6 +420,37 @@ Dos decisiones del importador:
   clases que ya están se dejan como estén. Una vez importado, manda la plataforma. Volver a
   ejecutarlo solo añade lo que falte, así que sirve para completar un curso a medias.
 
+### Cada curso tiene su propia página pública
+
+`/cursos/:slug` — por ejemplo `/cursos/videojuegos-con-unity`. Es el enlace que se manda por
+WhatsApp cuando alguien pregunta por un curso concreto, así que **se ve sin sesión**: va
+registrada fuera de la guardia de `/`, que mandaría a un visitante al login.
+
+El `slug` se calcula del nombre en vez de guardarse en la base: con pocos cursos no compensa una
+columna y una migración, y renombrar un curso arregla también su dirección. El precio es que
+cambiar el nombre rompe los enlaces ya compartidos; si algún día se reparten en volumen, toca
+guardarlo.
+
+**Dónde está la línea de lo que se publica.** La página muestra los módulos con su objetivo y
+cuántas clases tiene cada uno — lo mismo que el PDF del plan. **No** muestra los títulos de las
+clases ni su contenido: esto es una página abierta a internet y la lee cualquiera, incluida la
+competencia. El plan clase a clase se entrega cuando alguien deja sus datos, y la propia página
+lo ofrece como motivo para rellenar el formulario.
+
+El formulario de interesados vive en `components/portada/FormularioInteres.jsx`, compartido con
+la portada. Desde la página de un curso llega con **ese curso ya fijado**: quien entró por ahí ya
+dijo cuál le interesa, y volver a preguntárselo es un campo más entre él y la llamada.
+
+**Las imágenes son dibujos propios, no logos.** `IlustracionCurso` dibuja el oficio —un mando,
+una ventana de navegador, un cubo— y no el logotipo de Unity, Blender o Figma, que son marcas de
+otros con sus propias normas de uso. Lo mismo vale para las capturas y los GIF del programa: una
+captura del editor contiene su interfaz, y una sacada de internet es de quien la grabó. Cuando
+haya capturas grabadas en clase, se pasan por la prop `imagen` y sustituyen al dibujo sin tocar
+la página.
+
+El temario se renderiza **sin animación de entrada**, al revés que el resto de la página: es el
+argumento de venta y no debe depender de que el navegador dispare un observador.
+
 ### Quién ve qué currículo
 
 El currículo no es público para cualquier usuario con sesión: un estudiante solo ve los cursos
@@ -591,6 +622,8 @@ Guardar asistencia marca la clase como dictada automáticamente.
 ### Interesados
 | Método | Ruta                   | Quién              | Notas                                        |
 | ------ | ---------------------- | ------------------ | -------------------------------------------- |
+| GET    | `/public/courses`      | **sin auth**       | Catálogo con `slug`, para la portada          |
+| GET    | `/public/courses/:slug`| **sin auth**       | Un curso con sus módulos. Sin títulos ni contenido de clases |
 | POST   | `/public/leads`        | **sin auth**       | El formulario de la portada. Limitado a 10/hora por IP |
 | GET    | `/leads`               | admin, vendedor    | Filtra por `estado` y `search`; trae el recuento por estado |
 | POST   | `/leads`               | admin, vendedor    | Alta a mano. Solo nombre y teléfono obligatorios; `409` si el teléfono ya está |

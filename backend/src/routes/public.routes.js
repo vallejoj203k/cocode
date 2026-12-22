@@ -11,7 +11,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { env } from '../config/env.js';
-import { asyncHandler } from '../lib/http.js';
+import { ApiError, asyncHandler } from '../lib/http.js';
 import { toJSON } from '../lib/serialize.js';
 import { validate } from '../middleware/validate.js';
 
@@ -62,6 +62,22 @@ router.get('/config', (_req, res) => {
   res.json({ whatsapp: env.whatsapp });
 });
 
+/**
+ * Direccion legible para la pagina publica de cada curso. Se calcula del nombre
+ * en vez de guardarse: con siete cursos no compensa una columna y una migracion,
+ * y asi renombrar un curso arregla tambien su direccion.
+ *
+ * El precio de calcularlo: cambiar el nombre rompe los enlaces que alguien ya
+ * haya compartido. Si algun dia se reparten enlaces en volumen, toca guardarlo.
+ */
+const aSlug = (nombre) =>
+  nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 /** Cursos que se ofrecen, con lo justo para decidir si interesan. */
 router.get(
   '/courses',
@@ -81,8 +97,64 @@ router.get(
 
     res.json(
       toJSON(
-        courses.map(({ _count, ...curso }) => ({ ...curso, modulos: _count.modulos })),
+        courses.map(({ _count, ...curso }) => ({
+          ...curso,
+          slug: aSlug(curso.nombre),
+          modulos: _count.modulos,
+        })),
       ),
+    );
+  }),
+);
+
+/**
+ * Un curso con su temario, para su propia pagina de venta.
+ *
+ * **Donde esta la linea.** Salen los modulos con su objetivo y cuantas clases
+ * tiene cada uno: es lo que convence a una familia y lo mismo que lleva el PDF
+ * del plan. NO salen los titulos de las clases ni su contenido. Esto es una
+ * pagina abierta a internet, y el plan clase a clase es lo que se entrega
+ * cuando alguien pregunta, no lo que se regala a quien pase por delante.
+ */
+router.get(
+  '/courses/:slug',
+  asyncHandler(async (req, res) => {
+    // Se busca por slug calculado, asi que hay que mirarlos todos. Con este
+    // numero de cursos es una consulta trivial y evita guardar el slug.
+    const courses = await prisma.course.findMany({
+      where: { activo: true },
+      select: { id: true, nombre: true },
+    });
+    const encontrado = courses.find((c) => aSlug(c.nombre) === req.params.slug);
+    if (!encontrado) throw ApiError.notFound('Ese curso no existe o ya no se ofrece');
+
+    const curso = await prisma.course.findUnique({
+      where: { id: encontrado.id },
+      select: {
+        id: true,
+        nombre: true,
+        descripcion: true,
+        duracionMeses: true,
+        edadSugerida: true,
+        modulos: {
+          orderBy: [{ orden: 'asc' }, { numero: 'asc' }],
+          select: {
+            numero: true,
+            nombre: true,
+            objetivo: true,
+            _count: { select: { clases: true } },
+          },
+        },
+      },
+    });
+
+    res.json(
+      toJSON({
+        ...curso,
+        slug: req.params.slug,
+        totalClases: curso.modulos.reduce((n, m) => n + m._count.clases, 0),
+        modulos: curso.modulos.map(({ _count, ...m }) => ({ ...m, clases: _count.clases })),
+      }),
     );
   }),
 );
