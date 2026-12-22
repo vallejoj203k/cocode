@@ -72,7 +72,7 @@ router.get(
       ...(estado && ESTADOS.includes(estado) ? { estado } : {}),
       // Quien ya pago y todavia no tiene cuenta: lo mas urgente de esta lista.
       ...(req.query.pago === 'true'
-        ? { cobros: { some: { estado: 'APROBADO' } }, userId: null }
+        ? { pagoConfirmadoEn: { not: null }, userId: null }
         : {}),
       ...(search
         ? {
@@ -92,7 +92,10 @@ router.get(
         skip,
         take: limit,
         // Los nuevos primero: son los que hay que llamar hoy.
-        orderBy: [{ estado: 'asc' }, { createdAt: 'desc' }],
+        // Quien pago y no tiene cuenta, primero de todo. Va en la consulta y
+        // no sobre el resultado: ordenar despues solo reordena los que ya
+        // vinieron, y quien pagara mas alla del limite no llegaria a entrar.
+        orderBy: [{ pagoConfirmadoEn: { sort: 'desc', nulls: 'last' } }, { estado: 'asc' }, { createdAt: 'desc' }],
         include: {
           course: { select: { id: true, nombre: true } },
           atendidoPor: { select: { id: true, nombre: true } },
@@ -108,29 +111,11 @@ router.get(
       }),
       prisma.lead.count({ where }),
       prisma.lead.groupBy({ by: ['estado'], _count: { _all: true } }),
-      prisma.lead.count({ where: { cobros: { some: { estado: 'APROBADO' } }, userId: null } }),
+      prisma.lead.count({ where: { pagoConfirmadoEn: { not: null }, userId: null } }),
     ]);
 
-    /**
-     * Quien pago va primero, por encima incluso de los nuevos.
-     *
-     * El orden de la base los deja mezclados —un interesado que paga pasa a
-     * CONTACTADO, y ahi se confunde con cualquiera a quien solo se llamo— y
-     * entonces alguien que ya puso su dinero puede pasar dias en la lista sin
-     * que nadie lo note, sin acceso a su curso.
-     *
-     * Se reordena sobre la pagina ya traida, no en la consulta: con muchos
-     * interesados conviene usar el filtro `pago=true`, que si va contra toda
-     * la tabla.
-     */
-    const ordenados = [...leads].sort((a, b) => {
-      const pagoA = a.cobros?.length && !a.userId ? 1 : 0;
-      const pagoB = b.cobros?.length && !b.userId ? 1 : 0;
-      return pagoB - pagoA;
-    });
-
     res.json({
-      ...paginated(toJSON(ordenados), total, { page, limit }),
+      ...paginated(toJSON(leads), total, { page, limit }),
       resumen: {
         ...Object.fromEntries(ESTADOS.map((e) => [
           e,
