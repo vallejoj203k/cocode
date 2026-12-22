@@ -28,7 +28,20 @@ export default function BotonPagar({ curso }) {
 
   if (!precios?.activo) return null;
 
-  const opciones = (precios.opciones ?? []).filter((o) => ['CURSO_COMPLETO', 'MENSUALIDAD'].includes(o.tipo));
+  /**
+   * Aqui solo se ofrece lo que se puede comprar sin elegir nada mas: el curso
+   * completo y el primer mes.
+   *
+   * Un modulo o una clase sueltos se compran desde el curriculo del propio
+   * estudiante, donde esta claro CUAL se esta comprando. Ofrecerlos aqui, a
+   * alguien que acaba de llegar y no ha visto el temario, significaria cobrar
+   * sin saber que clase conceder. El servidor ademas lo rechaza, por si acaso.
+   *
+   * Si configuras VALOR_MODULO o VALOR_CLASE, siguen sin salir en esta pagina:
+   * no es que falten, es que este no es su sitio.
+   */
+  const AQUI = ['CURSO_COMPLETO', 'MENSUALIDAD'];
+  const opciones = (precios.opciones ?? []).filter((o) => AQUI.includes(o.tipo));
   if (opciones.length === 0) return null;
 
   const etiqueta = { CURSO_COMPLETO: 'Curso completo (11 meses)', MENSUALIDAD: 'Primer mes' };
