@@ -1,0 +1,155 @@
+/**
+ * Ilustracion digital en iPad: 3 modulos x 4 clases = 12 clases de 1 hora, una
+ * por semana (~3 meses).
+ *
+ * **Por que este es corto y los demas duran once meses.** No es una version
+ * recortada: es un curso pensado para averiguar si hay demanda sin apostar un
+ * ano de profesor. Doce clases se le venden mas facil a una familia que duda,
+ * y se cubren con un ilustrador que no tiene que comprometer todo el curso
+ * escolar. Si funciona, se amplia; si no, se perdieron dos meses y no uno.
+ *
+ * **Por que termina en un personaje y no en un paisaje.** Quien se apunta a
+ * esto a los trece anos quiere dibujar SUS personajes. Los fundamentos —forma,
+ * luz, color, composicion— se ensenan igual, pero aplicados a lo que de verdad
+ * quiere hacer. Un curso que empieza por bodegones pierde a la mitad en el mes
+ * uno.
+ *
+ * **El equipo es un requisito, no una recomendacion.** Hace falta una tableta
+ * con lapiz. Va dicho en la descripcion publica, como el aviso de memoria en
+ * el curso de Blender: mejor filtrar en la llamada que perder a una familia en
+ * la tercera clase.
+ */
+
+export const curso = {
+  nombre: 'Ilustración digital en iPad',
+  descripcion:
+    'Aprende a dibujar en digital con lápiz y tableta: 3 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con un personaje propio, terminado y publicado. Las clases se dan con Procreate, aunque lo que se aprende sirve en cualquier aplicación de dibujo. Hace falta una tableta con lápiz (iPad con Apple Pencil, o una tableta Android con lápiz).',
+  duracionMeses: 3,
+  edadSugerida: '10 a 16 años',
+  orden: 8,
+};
+
+export const modulos = [
+  {
+    numero: 1,
+    nombre: 'El lápiz y la pantalla',
+    objetivo: 'Perder el miedo a la tableta y terminar el primer dibujo propio.',
+    descripcion: 'La herramienta, las capas y la forma de construir un dibujo por partes.',
+    clases: [
+      {
+        numeroClase: 1,
+        nombre: 'Tu primer trazo',
+        objetivo: 'Manejar la aplicación lo justo para empezar a dibujar hoy mismo.',
+        contenido:
+          'Lienzo, pinceles, borrador y los dos gestos que más se usan: deshacer con dos dedos y rehacer con tres. Presión e inclinación del lápiz, que es lo que separa un trazo digital de una raya. Se dibuja garabateando durante diez minutos sin intención ninguna: el objetivo de hoy es que la mano pierda el miedo, no que salga bonito.',
+        conceptosClave: ['lienzo', 'pincel', 'presión', 'deshacer'],
+      },
+      {
+        numeroClase: 2,
+        nombre: 'Capas: lo que lo cambia todo',
+        objetivo: 'Entender por qué dibujar en digital no es dibujar en papel.',
+        contenido:
+          'Capas como hojas transparentes apiladas: el boceto debajo, la línea encima, el color detrás. Crear, ordenar, esconder y bajar la opacidad. Se dibuja lo mismo en una sola capa y en cuatro, y se intenta cambiar solo el color del pelo en cada versión. La diferencia convence sola.',
+        conceptosClave: ['capa', 'opacidad', 'orden', 'no destructivo'],
+      },
+      {
+        numeroClase: 3,
+        nombre: 'Primero las formas, después los detalles',
+        objetivo: 'Construir un dibujo de lo grande a lo pequeño.',
+        contenido:
+          'Todo lo que se dibuja cabe en círculos, cuadrados y triángulos: se descomponen una taza, un gato y una persona en esas formas. El error que hoy se corrige para siempre: empezar por el ojo y descubrir que no cabe la cara. Se bloquea en una capa y se refina en otra encima.',
+        conceptosClave: ['formas básicas', 'proporción', 'boceto', 'construcción'],
+      },
+      {
+        numeroClase: 4,
+        nombre: 'Proyecto: tu primer dibujo terminado',
+        objetivo: 'Llevar un dibujo de boceto a terminado y exportarlo.',
+        contenido:
+          'Cada estudiante elige algo sencillo que le guste —una fruta, una mascota, un objeto suyo— y lo lleva entero: boceto, línea limpia y color plano. Se exporta como imagen y se comparte con el grupo. Primera lección de terminar: un dibujo acabado enseña más que diez empezados.',
+        conceptosClave: ['entintado', 'color plano', 'exportar', 'terminar'],
+      },
+    ],
+  },
+  {
+    numero: 2,
+    nombre: 'Luz, color y volumen',
+    objetivo: 'Que lo dibujado deje de verse plano.',
+    descripcion: 'Sombras, paletas y las mezclas que dan profundidad.',
+    clases: [
+      {
+        numeroClase: 1,
+        nombre: 'De dónde viene la luz',
+        objetivo: 'Dar volumen con una sombra bien puesta.',
+        contenido:
+          'Se decide una sola fuente de luz y se dibuja la sombra que le corresponde: la propia y la que proyecta. Una esfera, un cubo y un cilindro iluminados desde cuatro lados distintos. La regla que más rápido mejora un dibujo: si la luz viene de todas partes, no viene de ninguna y todo se ve plano.',
+        conceptosClave: ['fuente de luz', 'sombra propia', 'sombra proyectada', 'volumen'],
+      },
+      {
+        numeroClase: 2,
+        nombre: 'Colores que se llevan bien',
+        objetivo: 'Elegir una paleta en vez de ir tomando colores sueltos.',
+        contenido:
+          'Tono, saturación y brillo con el selector en la mano. Paletas por cercanía y por contraste, y la proporción que ordena casi todo: un color manda, otro acompaña, un tercero acentúa. Se colorea el mismo dibujo con tres paletas y se compara el resultado.',
+        conceptosClave: ['paleta', 'saturación', 'contraste', 'color dominante'],
+      },
+      {
+        numeroClase: 3,
+        nombre: 'Pintar sin salirse',
+        objetivo: 'Colorear rápido y limpio con las ayudas del digital.',
+        contenido:
+          'Máscaras de recorte y bloqueo de transparencia: pintar la sombra encima del color sin desbordarse ni una vez. Modos de fusión en su versión útil —multiplicar para sombra, añadir para luz— explicados por lo que hacen, no por su nombre. Se nota al instante en la velocidad de trabajo.',
+        conceptosClave: ['máscara de recorte', 'bloquear transparencia', 'multiplicar'],
+      },
+      {
+        numeroClase: 4,
+        nombre: 'Proyecto: algo con luz propia',
+        objetivo: 'Aplicar luz y color a un dibujo completo.',
+        contenido:
+          'Una escena pequeña con una luz clara: una lámpara de noche, una fogata, una ventana al atardecer. Se entrega con su boceto al lado, para ver el camino. Se comentan los trabajos del grupo con una regla: primero qué funciona, después qué cambiarías.',
+        conceptosClave: ['escena', 'ambiente', 'proyecto', 'crítica'],
+      },
+    ],
+  },
+  {
+    numero: 3,
+    nombre: 'Tu personaje',
+    objetivo: 'Diseñar y terminar un personaje propio, listo para enseñar.',
+    descripcion: 'Proporciones, expresión, pose y acabado final.',
+    clases: [
+      {
+        numeroClase: 1,
+        nombre: 'Cómo se arma una persona',
+        objetivo: 'Dibujar un cuerpo que se sostenga, sin estudiar anatomía.',
+        contenido:
+          'El cuerpo en figuras simples: el truco de contar cabezas para las proporciones, y cómo cambiarlas a propósito para un estilo más infantil o más realista. Se dibujan seis muñecos de palo en poses distintas, en dos minutos cada uno. Hoy no importa que estén bonitos.',
+        conceptosClave: ['proporción', 'canon', 'esqueleto', 'estilo'],
+      },
+      {
+        numeroClase: 2,
+        nombre: 'La cara y lo que dice',
+        objetivo: 'Dibujar expresiones que se entiendan sin texto.',
+        contenido:
+          'Dónde van los ojos, la nariz y la boca, y qué pasa al moverlos. Las cuatro expresiones que más se usan —alegría, enfado, sorpresa, tristeza— y cuánto cambia una cara moviendo solo las cejas. Se dibuja la misma cara con cuatro ánimos y los compañeros adivinan cuál es cuál.',
+        conceptosClave: ['rasgos', 'expresión', 'cejas', 'comunicar'],
+      },
+      {
+        numeroClase: 3,
+        nombre: 'Pose y silueta',
+        objetivo: 'Que el personaje se reconozca aunque esté todo negro.',
+        contenido:
+          'Se rellena un dibujo de negro y se comprueba si sigue entendiéndose qué está haciendo. La línea de acción: una curva que atraviesa el cuerpo y hace que una pose parezca viva en vez de tiesa. Se corrigen las poses de la clase anterior con eso en mano.',
+        conceptosClave: ['silueta', 'línea de acción', 'pose', 'lectura'],
+      },
+      {
+        numeroClase: 4,
+        nombre: 'Proyecto final: tu personaje',
+        objetivo: 'Terminar un personaje propio y publicarlo.',
+        contenido:
+          'Personaje completo con línea, color, luz y fondo sencillo, más una hoja con tres expresiones suyas, como las fichas de los estudios de animación. Se exporta en buena calidad y se publica en la galería del grupo. Sesión abierta a las familias: cada estudiante presenta su personaje y cuenta de dónde salió.',
+        conceptosClave: ['ficha de personaje', 'acabado', 'publicar', 'presentar'],
+      },
+    ],
+  },
+];
+
+export default { curso, modulos };
