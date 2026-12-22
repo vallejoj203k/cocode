@@ -4,7 +4,9 @@ import { Cargando } from '../components/ui.jsx';
 import { useTitulo } from '../hooks/useTitulo.js';
 import FormularioInteres from '../components/portada/FormularioInteres.jsx';
 import IlustracionCurso from '../components/portada/IlustracionCurso.jsx';
+import IconoHerramienta from '../components/portada/IconoHerramienta.jsx';
 import Aparece from '../components/portada/Aparece.jsx';
+import { HERRAMIENTAS, herramientasDe } from '../lib/herramientas.js';
 import { LEMA, MARCA } from '../lib/marca.js';
 
 /**
@@ -53,6 +55,7 @@ export default function CursoPublico() {
   }
 
   const otros = (cursos ?? []).filter((c) => c.slug !== slug).slice(0, 3);
+  const herramientas = herramientasDe(curso.nombre);
 
   return (
     <div className="min-h-screen bg-white font-marca text-tinta-900">
@@ -112,6 +115,23 @@ export default function CursoPublico() {
                   </div>
                 ))}
             </dl>
+
+            {/* Las herramientas, arriba del todo: es lo primero que compara
+                una familia que está mirando dos academias a la vez. */}
+            {herramientas.length > 0 && (
+              <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                <span className="text-[13px] font-bold text-tinta-400">Se trabaja con</span>
+                {herramientas.map((id) => (
+                  <span
+                    key={id}
+                    className="inline-flex items-center gap-2 rounded-full border border-tinta-900/[0.09] bg-white py-1.5 pl-1.5 pr-3.5"
+                  >
+                    <IconoHerramienta id={id} size={24} />
+                    <span className="text-[13.5px] font-bold">{HERRAMIENTAS[id].nombre}</span>
+                  </span>
+                ))}
+              </div>
+            )}
 
             <a
               href="#inscribirse"
@@ -173,6 +193,36 @@ export default function CursoPublico() {
           en PDF cuando nos dejes tus datos. Incluye las {curso.totalClases} clases con su objetivo.
         </p>
       </section>
+
+      {/* --- Las herramientas ------------------------------------------------ */}
+      {herramientas.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 lg:px-12">
+          <Aparece desde="arriba">
+            <h2 className="text-[clamp(26px,3.2vw,36px)] font-extrabold tracking-[-0.025em]">
+              Las herramientas que va a usar
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-base text-tinta-500">
+              Los mismos programas con los que se trabaja de verdad. Nada de versiones de juguete.
+            </p>
+          </Aparece>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {herramientas.map((id, i) => (
+              <Aparece key={id} desde="abajo" retraso={i * 70} className="flex">
+                <div className="flex w-full items-start gap-4 rounded-[16px] border border-tinta-900/[0.09] bg-white p-5">
+                  <IconoHerramienta id={id} size={44} />
+                  <div>
+                    <h3 className="text-[16.5px] font-extrabold">{HERRAMIENTAS[id].nombre}</h3>
+                    <p className="mt-1 text-[14.5px] leading-relaxed text-tinta-600">
+                      {HERRAMIENTAS[id].que}
+                    </p>
+                  </div>
+                </div>
+              </Aparece>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* --- Cómo son las clases --------------------------------------------- */}
       <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 lg:px-12">

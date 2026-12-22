@@ -6,6 +6,8 @@ import { Cargando, MensajeError } from '../components/ui.jsx';
 import Aparece from '../components/portada/Aparece.jsx';
 import FormularioInteres from '../components/portada/FormularioInteres.jsx';
 import IlustracionCurso from '../components/portada/IlustracionCurso.jsx';
+import IconoHerramienta from '../components/portada/IconoHerramienta.jsx';
+import { HERRAMIENTAS, herramientasDe } from '../lib/herramientas.js';
 import Mascota from '../components/portada/Mascota.jsx';
 import { LEMA, MARCA } from '../lib/marca.js';
 
@@ -199,7 +201,23 @@ export default function Portada() {
                   <p className="mt-2 flex-1 text-[14.5px] leading-relaxed text-tinta-600">{c.descripcion}</p>
                 )}
 
-                <dl className="mt-5 grid gap-2 border-t border-tinta-900/[0.08] py-4 text-sm text-tinta-700">
+                {/* Con que se trabaja: es lo primero que compara quien mira
+                    dos academias a la vez. */}
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  {herramientasDe(c.nombre).slice(0, 3).map((h) => (
+                    <span
+                      key={h}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-logic-50 py-1 pl-1 pr-2.5"
+                    >
+                      <IconoHerramienta id={h} size={18} />
+                      <span className="text-[12px] font-bold text-tinta-700">
+                        {HERRAMIENTAS[h].nombre}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+
+                <dl className="mt-4 grid gap-2 border-t border-tinta-900/[0.08] py-4 text-sm text-tinta-700">
                   {c.duracionMeses && (
                     <div className="flex justify-between">
                       <dt className="text-tinta-400">Duración</dt>
