@@ -274,9 +274,19 @@ La marca de agua **no se usa dentro de la plataforma** (paneles, tablas, curríc
 pantalla ya está llena de datos y cualquier cosa detrás resta legibilidad. Si la quieres también
 ahí, se añade en el componente `Layout`.
 
-**Opcional pero recomendado**: `frontend/public/og.png` de **1200×630 px**. Es la imagen que se
-ve al compartir el enlace de la portada por WhatsApp o redes; `index.html` ya la referencia. Sin
-ella el enlace se comparte sin vista previa.
+### La imagen que sale al compartir
+
+`frontend/public/og.png`, de **1200×630 px**. Es lo que se ve cuando alguien pega el enlace en un
+grupo de WhatsApp, que es el principal canal por el que se reparte. Su diseño está en
+`frontend/og/plantilla.html`: para rehacerla, se abre esa página con la ventana a 1200×630 y se
+captura. Las medidas no son negociables — otra proporción sale recortada por donde no toca.
+
+Dos detalles de `index.html` que parecen menores y no lo son:
+
+- **La URL de la imagen es absoluta**, no `/og.png`. WhatsApp y Facebook no resuelven rutas
+  relativas, y con la relativa la mayoría no muestra nada.
+- **Se declaran `og:image:width` y `og:image:height`**, para que el enlace no aparezca primero
+  sin imagen mientras la descargan.
 
 ### Los títulos de las páginas
 

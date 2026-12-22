@@ -1,0 +1,57 @@
+<!--
+  Fuente de public/og.png: la imagen que sale al compartir el enlace por
+  WhatsApp, Facebook o X.
+
+  No es un fichero de la aplicacion y no se compila con ella: vive aqui para
+  que el diseno no se pierda y se pueda rehacer cuando cambie la marca o la
+  lista de cursos.
+
+  Como regenerarla: abrir este fichero en el navegador con la ventana a
+  1200x630 y capturar la pantalla, o con cualquier herramienta que haga una
+  captura a ese tamano exacto. El resultado se guarda como public/og.png.
+  Las medidas no son negociables: 1200x630 es lo que piden WhatsApp y
+  Facebook, y una imagen de otra proporcion sale recortada por donde no toca.
+-->
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1200px;height:630px;font-family:Manrope,system-ui,sans-serif;color:#141824;
+       background:linear-gradient(135deg,#EEF0FF 0%,#FBFBFD 55%,#FFFFFF 100%);
+       position:relative;overflow:hidden;display:flex;align-items:center}
+  .burbuja{position:absolute;border-radius:50%;background:rgba(46,56,201,.07)}
+  .b1{width:520px;height:520px;right:-130px;top:-180px}
+  .b2{width:380px;height:380px;left:-120px;bottom:-170px;background:rgba(46,56,201,.05)}
+  .barra{position:absolute;inset:0 0 auto 0;height:10px;background:linear-gradient(90deg,#2E38C9,#8E96F5)}
+  .caja{position:relative;padding:0 72px;width:100%;display:flex;align-items:center;gap:56px}
+  .texto{flex:1}
+  .marca{display:flex;align-items:center;gap:16px;margin-bottom:34px}
+  .marca img{width:62px;height:62px}
+  .marca b{font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .marca span{display:block;font-size:16px;font-weight:600;color:#737A8C;margin-top:1px}
+  h1{font-size:60px;line-height:1.05;letter-spacing:-.035em;font-weight:800;max-width:14ch}
+  p{margin-top:24px;font-size:24px;line-height:1.45;color:#525A6E;max-width:22ch;font-weight:500}
+  .chips{margin-top:34px;display:flex;gap:11px;flex-wrap:wrap;max-width:30ch}
+  .chip{background:#fff;border:1.5px solid rgba(20,24,36,.1);border-radius:999px;
+        padding:9px 20px;font-size:18px;font-weight:700}
+  .marco{width:330px;height:330px;flex:none;border-radius:34px;background:#fff;
+         border:1.5px solid rgba(20,24,36,.08);box-shadow:0 34px 70px -34px rgba(46,56,201,.45);
+         display:grid;place-items:center}
+  .marco img{width:230px;height:230px}
+</style></head>
+<body>
+  <div class="barra"></div><div class="burbuja b1"></div><div class="burbuja b2"></div>
+  <div class="caja">
+    <div class="texto">
+      <div class="marca">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPHBhdGggZD0iTTM2IDE4IEMzNiA4IDQ3IDggNDkgMTkgTDUxIDMyIEwzNiAzMyBaIiBmaWxsPSIjM0Q0RkUwIj48L3BhdGg+CiAgPHBhdGggZD0iTTg0IDE4IEM4NCA4IDczIDggNzEgMTkgTDY5IDMyIEw4NCAzMyBaIiBmaWxsPSIjM0Q0RkUwIj48L3BhdGg+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMTkiIGZpbGw9IiMzRDRGRTAiPjwvY2lyY2xlPgogIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjQ0IiByeD0iOCIgcnk9IjYiIGZpbGw9IiNGQ0ZDRkQiPjwvZWxsaXBzZT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjQzIiByPSIyLjYiIGZpbGw9IiMxRjIyMzAiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9IjUyIiBjeT0iMzQiIHI9IjIuNCIgZmlsbD0iI0ZDRkNGRCI+PC9jaXJjbGU+CiAgPGNpcmNsZSBjeD0iNjgiIGN5PSIzNCIgcj0iMi40IiBmaWxsPSIjRkNGQ0ZEIj48L2NpcmNsZT4KICA8cmVjdCB4PSIyMiIgeT0iNTQiIHdpZHRoPSI3NiIgaGVpZ2h0PSI0MiIgcng9IjYiIHN0cm9rZT0iIzFGMjIzMCIgc3Ryb2tlLXdpZHRoPSI2IiBmaWxsPSIjRkNGQ0ZEIj48L3JlY3Q+CiAgPGxpbmUgeDE9IjMyIiB5MT0iNjYiIHgyPSI2MCIgeTI9IjY2IiBzdHJva2U9IiMzRDRGRTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L2xpbmU+CiAgPGxpbmUgeDE9IjMyIiB5MT0iNzYiIHgyPSI3MiIgeTI9Ijc2IiBzdHJva2U9IiM4QThGQTMiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L2xpbmU+CiAgPGxpbmUgeDE9IjMyIiB5MT0iODYiIHgyPSI1MCIgeTI9Ijg2IiBzdHJva2U9IiMzRDRGRTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L2xpbmU+CiAgPHJlY3QgeD0iMTgiIHk9IjEwMCIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjEyIiByeD0iNCIgZmlsbD0iIzFGMjIzMCI+PC9yZWN0PgogIDxjaXJjbGUgY3g9IjM4IiBjeT0iMTA2IiByPSI0IiBmaWxsPSIjM0Q0RkUwIj48L2NpcmNsZT4KICA8Y2lyY2xlIGN4PSI4MiIgY3k9IjEwNiIgcj0iNCIgZmlsbD0iIzNENEZFMCI+PC9jaXJjbGU+Cjwvc3ZnPg==">
+        <div><b>Logic Plus</b><span>Cursos de programación para niños</span></div>
+      </div>
+      <h1>Tu hijo puede crear sus propios juegos</h1>
+      <p>Clases en vivo, en grupos pequeños. Primera clase gratis.</p>
+      <div class="chips"><span class="chip">Python</span><span class="chip">Unity</span><span class="chip">Roblox</span><span class="chip">Blender</span><span class="chip">Figma</span><span class="chip">Web</span></div>
+    </div>
+    <div class="marco"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPHBhdGggZD0iTTM2IDE4IEMzNiA4IDQ3IDggNDkgMTkgTDUxIDMyIEwzNiAzMyBaIiBmaWxsPSIjM0Q0RkUwIj48L3BhdGg+CiAgPHBhdGggZD0iTTg0IDE4IEM4NCA4IDczIDggNzEgMTkgTDY5IDMyIEw4NCAzMyBaIiBmaWxsPSIjM0Q0RkUwIj48L3BhdGg+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMTkiIGZpbGw9IiMzRDRGRTAiPjwvY2lyY2xlPgogIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjQ0IiByeD0iOCIgcnk9IjYiIGZpbGw9IiNGQ0ZDRkQiPjwvZWxsaXBzZT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjQzIiByPSIyLjYiIGZpbGw9IiMxRjIyMzAiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9IjUyIiBjeT0iMzQiIHI9IjIuNCIgZmlsbD0iI0ZDRkNGRCI+PC9jaXJjbGU+CiAgPGNpcmNsZSBjeD0iNjgiIGN5PSIzNCIgcj0iMi40IiBmaWxsPSIjRkNGQ0ZEIj48L2NpcmNsZT4KICA8cmVjdCB4PSIyMiIgeT0iNTQiIHdpZHRoPSI3NiIgaGVpZ2h0PSI0MiIgcng9IjYiIHN0cm9rZT0iIzFGMjIzMCIgc3Ryb2tlLXdpZHRoPSI2IiBmaWxsPSIjRkNGQ0ZEIj48L3JlY3Q+CiAgPGxpbmUgeDE9IjMyIiB5MT0iNjYiIHgyPSI2MCIgeTI9IjY2IiBzdHJva2U9IiMzRDRGRTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L2xpbmU+CiAgPGxpbmUgeDE9IjMyIiB5MT0iNzYiIHgyPSI3MiIgeTI9Ijc2IiBzdHJva2U9IiM4QThGQTMiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L2xpbmU+CiAgPGxpbmUgeDE9IjMyIiB5MT0iODYiIHgyPSI1MCIgeTI9Ijg2IiBzdHJva2U9IiMzRDRGRTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L2xpbmU+CiAgPHJlY3QgeD0iMTgiIHk9IjEwMCIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjEyIiByeD0iNCIgZmlsbD0iIzFGMjIzMCI+PC9yZWN0PgogIDxjaXJjbGUgY3g9IjM4IiBjeT0iMTA2IiByPSI0IiBmaWxsPSIjM0Q0RkUwIj48L2NpcmNsZT4KICA8Y2lyY2xlIGN4PSI4MiIgY3k9IjEwNiIgcj0iNCIgZmlsbD0iIzNENEZFMCI+PC9jaXJjbGU+Cjwvc3ZnPg=="></div>
+  </div>
+</body></html>

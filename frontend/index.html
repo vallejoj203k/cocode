@@ -12,7 +12,7 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <meta name="description" content="Plataforma de gestion de cursos de programacion para ninos. Varios lenguajes, cada uno con su propio curriculo." />
+    <meta name="description" content="Cursos de programación para niños y adolescentes: Python, Unity, Roblox, Blender, Figma y desarrollo web. Clases en vivo una vez por semana, en grupos pequeños. Primera clase gratis." />
     <!-- Titulo de partida: cada pagina lo reemplaza al abrirse (hooks/useTitulo.js). -->
     <title>Logic Plus</title>
     <!-- El icono sale de public/logo.svg: cambiar ese fichero cambia tambien la pestana. -->
@@ -20,11 +20,25 @@
     <link rel="apple-touch-icon" href="/logo.svg" />
     <meta name="theme-color" content="#3178c6" />
 
-    <!-- Vista previa al compartir el enlace por WhatsApp o redes -->
-    <meta property="og:title" content="Logic Plus · Programación" />
-    <meta property="og:description" content="Varios cursos, cada uno con su lenguaje de programacion. Clases en vivo, una vez por semana, en grupos pequenos. Dejanos tus datos y te llamamos." />
+    <!--
+      Vista previa al compartir el enlace por WhatsApp o redes.
+
+      La imagen va con URL absoluta a proposito: WhatsApp, Facebook y
+      compania no resuelven rutas relativas, y con "/og.png" la mayoria no
+      muestra nada. Las medidas declaradas evitan que el enlace salga primero
+      sin imagen mientras la descargan.
+    -->
+    <meta property="og:site_name" content="Logic Plus" />
+    <meta property="og:title" content="Logic Plus · Cursos de programación para niños" />
+    <meta property="og:description" content="Python, Unity, Roblox, Blender, Figma y desarrollo web. Clases en vivo una vez por semana, en grupos pequeños. Primera clase gratis." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content="https://www.logicplusacademy.com/" />
+    <meta property="og:image" content="https://www.logicplusacademy.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logic Plus · Cursos de programación para niños" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
