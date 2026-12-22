@@ -44,6 +44,7 @@ function FormularioEstudiante({ valorInicial, cuentas, cursos, onCerrar, onGuard
     acudienteNombre: valorInicial?.acudienteNombre ?? '',
     acudienteTelefono: valorInicial?.acudienteTelefono ?? '',
     acudienteEmail: valorInicial?.acudienteEmail ?? '',
+    pais: valorInicial?.pais ?? '',
     userId: valorInicial?.userId ?? '',
     notas: valorInicial?.notas ?? '',
   });
@@ -62,6 +63,7 @@ function FormularioEstudiante({ valorInicial, cuentas, cursos, onCerrar, onGuard
         acudienteNombre: form.acudienteNombre || null,
         acudienteTelefono: form.acudienteTelefono || null,
         acudienteEmail: form.acudienteEmail || '',
+        pais: form.pais || '',
         userId: form.userId || null,
         notas: form.notas || null,
         courseIds,
@@ -124,13 +126,24 @@ function FormularioEstudiante({ valorInicial, cuentas, cursos, onCerrar, onGuard
               />
             </Campo>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Email del acudiente">
               <input
                 type="email"
                 className="input"
                 value={form.acudienteEmail}
                 onChange={(e) => setForm({ ...form, acudienteEmail: e.target.value })}
+              />
+            </Campo>
+            {/* Las clases son en vivo: una familia en otro huso horario
+                necesita otro horario, y eso hay que saberlo antes de
+                asignarle grupo. */}
+            <Campo etiqueta="País" ayuda="Para saber en qué horario le queda bien la clase">
+              <input
+                className="input"
+                placeholder="Colombia"
+                value={form.pais}
+                onChange={(e) => setForm({ ...form, pais: e.target.value })}
               />
             </Campo>
           </div>

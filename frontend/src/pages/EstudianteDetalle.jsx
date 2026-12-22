@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useFetch } from '../hooks/useApi.js';
 import { Badge, Cargando, EncabezadoPagina, EstadoVacio, MensajeError, Tarjeta } from '../components/ui.jsx';
-import { capitalizar, formatoFecha, nombreCompleto } from '../lib/format.js';
+import { capitalizar, formatoFecha, formatoMoneda, nombreCompleto } from '../lib/format.js';
 import Icono from '../components/Icono.jsx';
 
 export default function EstudianteDetalle() {
@@ -43,7 +43,7 @@ export default function EstudianteDetalle() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
         <Tarjeta
           titulo="Asistencia"
           valor={resumen.porcentajeAsistencia === null ? '—' : `${resumen.porcentajeAsistencia}%`}
@@ -74,7 +74,86 @@ export default function EstudianteDetalle() {
           icono="curriculo"
           tono="azul"
         />
+        {/* Clases a las que puede entrar, contando el acceso venga del curso
+            entero, de un modulo o de una clase suelta. */}
+        <Tarjeta
+          titulo="Clases pagadas"
+          valor={resumen.clasesConAcceso ?? 0}
+          detalle={
+            resumen.totalPagado
+              ? `${formatoMoneda(resumen.totalPagado)} pagados en total`
+              : 'Todavía sin pagos registrados'
+          }
+          icono="clase"
+          tono="verde"
+        />
       </div>
+
+      {/* Datos de contacto, incluido el pais: las clases son en vivo y una
+          familia en otro huso horario necesita otro horario. */}
+      <dl className="card mt-6 grid gap-4 p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt className="text-xs text-slate-500">País</dt>
+          <dd className="font-medium text-slate-800">{estudiante.pais || '—'}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-slate-500">Acudiente</dt>
+          <dd className="font-medium text-slate-800">{estudiante.acudienteNombre || '—'}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-slate-500">Teléfono</dt>
+          <dd className="font-medium text-slate-800">
+            {estudiante.acudienteTelefono ? (
+              <a href={`tel:${estudiante.acudienteTelefono}`} className="text-marca-600 hover:underline">
+                {estudiante.acudienteTelefono}
+              </a>
+            ) : (
+              '—'
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-slate-500">Cuenta de acceso</dt>
+          <dd className="font-medium text-slate-800">{estudiante.user?.email ?? 'Sin cuenta'}</dd>
+        </div>
+      </dl>
+
+      {(estudiante.pagos ?? []).length > 0 && (
+        <>
+          <h2 className="mt-8 text-lg font-semibold text-slate-900">Pagos</h2>
+          <div className="card mt-3 overflow-x-auto">
+            <table className="table-base">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Concepto</th>
+                  <th>Curso</th>
+                  <th>Medio</th>
+                  <th className="text-right">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                {estudiante.pagos.map((p) => (
+                  <tr key={p.id}>
+                    <td className="whitespace-nowrap text-slate-600">{formatoFecha(p.fecha)}</td>
+                    <td>
+                      <span className="font-medium text-slate-900">{p.concepto ?? p.tipo}</span>
+                      {p.periodoCubierto && (
+                        <span className="block text-xs text-slate-500">Periodo {p.periodoCubierto}</span>
+                      )}
+                    </td>
+                    <td className="text-slate-600">{p.course?.nombre ?? '—'}</td>
+                    <td className="text-slate-600">{capitalizar(p.metodoPago)}</td>
+                    <td className="whitespace-nowrap text-right font-bold text-slate-900">
+                      {formatoMoneda(Number(p.monto))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {estudiante.notas && (
         <div className="card mt-6 p-5">
