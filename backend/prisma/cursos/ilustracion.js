@@ -1,14 +1,19 @@
 /**
- * Ilustracion digital en iPad: 3 modulos x 4 clases = 12 clases de 1 hora, una
- * por semana (~3 meses).
+ * Ilustracion digital: 4 modulos x 4 clases = 16 clases de 1 hora, una por
+ * semana (~4 meses).
  *
  * **Por que este es corto y los demas duran once meses.** No es una version
  * recortada: es un curso pensado para averiguar si hay demanda sin apostar un
- * ano de profesor. Doce clases se le venden mas facil a una familia que duda,
+ * ano de profesor. Dieciseis clases se le venden mas facil a una familia que duda,
  * y se cubren con un ilustrador que no tiene que comprometer todo el curso
- * escolar. Si funciona, se amplia; si no, se perdieron dos meses y no uno.
+ * escolar. Si funciona, se amplia; si no, se perdieron cuatro meses y no once.
  *
- * **Por que termina en un personaje y no en un paisaje.** Quien se apunta a
+ * **Por que termina en una ilustracion y no en un ejercicio suelto.**
+ * El modulo 4 pone al personaje en una escena: composicion, profundidad y luz
+ * unificada. Un personaje flotando en blanco se ve a medias, y lo que el
+ * alumno ensena en casa es la ilustracion entera.
+ *
+ * **Por que gira en torno a un personaje y no a un bodegon.** Quien se apunta a
  * esto a los trece anos quiere dibujar SUS personajes. Los fundamentos —forma,
  * luz, color, composicion— se ensenan igual, pero aplicados a lo que de verdad
  * quiere hacer. Un curso que empieza por bodegones pierde a la mitad en el mes
@@ -31,10 +36,10 @@
  */
 
 export const curso = {
-  nombre: 'Ilustración digital en iPad',
+  nombre: 'Ilustración digital',
   descripcion:
-    'Aprende a dibujar en digital: 3 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con un personaje propio, terminado y publicado. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
-  duracionMeses: 3,
+    'Aprende a dibujar en digital: 4 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con una ilustración completa: un personaje propio dentro de su escena, terminada y publicada. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
+  duracionMeses: 4,
   edadSugerida: '10 a 16 años',
   orden: 8,
 };
@@ -152,11 +157,51 @@ export const modulos = [
       },
       {
         numeroClase: 4,
-        nombre: 'Proyecto final: tu personaje',
-        objetivo: 'Terminar un personaje propio y publicarlo.',
+        nombre: 'Proyecto: tu personaje terminado',
+        objetivo: 'Cerrar el personaje con línea, color y luz.',
         contenido:
-          'Personaje completo con línea, color, luz y fondo sencillo, más una hoja con tres expresiones suyas, como las fichas de los estudios de animación. Se exporta en buena calidad y se publica en la galería del grupo. Sesión abierta a las familias: cada estudiante presenta su personaje y cuenta de dónde salió.',
-        conceptosClave: ['ficha de personaje', 'acabado', 'publicar', 'presentar'],
+          'Personaje completo sobre fondo liso, más una hoja con tres expresiones suyas, como las fichas de los estudios de animación. Se exporta en buena calidad y se guarda bien: es el personaje que va a protagonizar la ilustración final del curso, así que conviene dejarlo en capas y no aplanado.',
+        conceptosClave: ['ficha de personaje', 'acabado', 'guardar en capas'],
+      },
+    ],
+  },
+  {
+    numero: 4,
+    nombre: 'Tu personaje en su mundo',
+    objetivo: 'Pasar de un dibujo suelto a una ilustración completa, con escena y atmósfera.',
+    descripcion: 'Composición, profundidad y el proyecto final del curso.',
+    clases: [
+      {
+        numeroClase: 1,
+        nombre: 'Dónde poner las cosas',
+        objetivo: 'Colocar al personaje en el lienzo con intención.',
+        contenido:
+          'Un dibujo centrado y mirando al frente aburre: se prueban el mismo personaje en el centro, a un lado y cortado por el borde, y se compara. La regla de los tercios, el punto al que va el ojo primero, y dejar aire hacia donde el personaje mira. Ejercicio: cuatro encuadres del mismo dibujo y se vota cuál cuenta más.',
+        conceptosClave: ['encuadre', 'regla de los tercios', 'punto focal', 'aire'],
+      },
+      {
+        numeroClase: 2,
+        nombre: 'Que se vea el fondo lejos',
+        objetivo: 'Dar profundidad sin estudiar perspectiva.',
+        contenido:
+          'Tres trucos que funcionan sin una sola línea de fuga: lo que tapa está delante, lo lejano se ve más pequeño, y lo que está al fondo pierde contraste y se aclara. Se separa la escena en tres planos y cada uno va en su capa. Un paisaje sencillo pasa de plano a profundo en una clase.',
+        conceptosClave: ['planos', 'superposición', 'perspectiva atmosférica'],
+      },
+      {
+        numeroClase: 3,
+        nombre: 'Que todo parezca del mismo sitio',
+        objetivo: 'Unir personaje y fondo para que no parezcan pegados.',
+        contenido:
+          'El error que delata una ilustración armada por partes: el personaje recortado encima de un fondo que no tiene nada que ver. Se arregla con tres cosas, la misma luz para los dos, un color de ambiente que se pose sobre todo, y la sombra del personaje en el suelo. Se ve el antes y el después del mismo trabajo.',
+        conceptosClave: ['luz coherente', 'color de ambiente', 'sombra de contacto'],
+      },
+      {
+        numeroClase: 4,
+        nombre: 'Proyecto final y estreno',
+        objetivo: 'Terminar la ilustración completa y presentarla.',
+        contenido:
+          'La ilustración entera: el personaje del módulo 3 dentro de su escena, con composición, profundidad y luz unificada. Se exporta en buena calidad y se publica en la galería del grupo. Sesión abierta a las familias: cada estudiante presenta su ilustración y cuenta de dónde salió el personaje y qué le costó más.',
+        conceptosClave: ['ilustración completa', 'exportar', 'publicar', 'presentar'],
       },
     ],
   },
