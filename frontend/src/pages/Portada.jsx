@@ -1,21 +1,13 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useApi.js';
 import { Cargando, MensajeError } from '../components/ui.jsx';
 import Aparece from '../components/portada/Aparece.jsx';
+import FormularioInteres from '../components/portada/FormularioInteres.jsx';
+import IlustracionCurso from '../components/portada/IlustracionCurso.jsx';
 import Mascota from '../components/portada/Mascota.jsx';
 import { LEMA, MARCA } from '../lib/marca.js';
-
-const VACIO = {
-  nombre: '',
-  telefono: '',
-  email: '',
-  nombreEstudiante: '',
-  edadEstudiante: '',
-  courseId: '',
-  web: '',
-};
 
 const APRENDIZAJES = [
   {
@@ -59,21 +51,6 @@ const iniciales = (nombre) => {
   return (palabra.slice(0, 2) || '··').replace(/^./, (c) => c.toUpperCase());
 };
 
-function Campo({ etiqueta, requerido, ancho = '', children }) {
-  return (
-    <label className={`grid gap-1.5 ${ancho}`}>
-      <span className="text-[13px] font-bold text-tinta-700">
-        {etiqueta} {requerido && <span className="text-rose-500">*</span>}
-      </span>
-      {children}
-    </label>
-  );
-}
-
-const ENTRADA =
-  'rounded-[10px] border border-tinta-900/15 bg-[#FBFBFD] px-3.5 py-3 text-[15px] text-tinta-900 outline-none transition ' +
-  'focus:border-logic-500 focus:bg-white focus:ring-4 focus:ring-logic-500/12';
-
 /**
  * Portada publica. Es lo primero que ve alguien que llega por un enlace, asi que
  * su trabajo es explicar los cursos y recoger un telefono al que llamar. No pide
@@ -82,10 +59,6 @@ const ENTRADA =
 export default function Portada() {
   const { data: cursos, cargando, error } = useFetch('/public/courses');
   const { data: config } = useFetch('/public/config');
-  const [form, setForm] = useState(VACIO);
-  const [enviando, setEnviando] = useState(false);
-  const [errorEnvio, setErrorEnvio] = useState(null);
-  const [enviado, setEnviado] = useState(false);
   const barra = useRef(null);
 
   // La barra de progreso se pinta desde la mascota, que ya mide el scroll en
@@ -94,32 +67,11 @@ export default function Portada() {
     if (barra.current) barra.current.style.width = `${(p * 100).toFixed(2)}%`;
   }, []);
 
-  const cambiar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
-
   const wa = config?.whatsapp
     ? `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(
         `Hola, quiero información sobre los cursos de ${MARCA}`,
       )}`
     : null;
-
-  const enviar = async (e) => {
-    e.preventDefault();
-    setEnviando(true);
-    setErrorEnvio(null);
-    try {
-      await api.post('/public/leads', {
-        ...form,
-        email: form.email || undefined,
-        nombreEstudiante: form.nombreEstudiante || undefined,
-        edadEstudiante: form.edadEstudiante === '' ? undefined : Number(form.edadEstudiante),
-      });
-      setEnviado(true);
-    } catch (err) {
-      setErrorEnvio(err);
-    } finally {
-      setEnviando(false);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-white font-marca text-tinta-900">
@@ -207,124 +159,7 @@ export default function Portada() {
             className="lp-entra lp-derecha scroll-mt-24 rounded-[18px] border border-tinta-900/[0.09] bg-white p-6 shadow-[0_24px_60px_-30px_rgba(20,24,36,0.28)] sm:p-8"
             style={{ animationDelay: '100ms' }}
           >
-            {enviado ? (
-              <div className="py-6 text-center">
-                <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-wapp-50 text-3xl text-wapp-500">
-                  ✓
-                </span>
-                <h2 className="mt-4 text-2xl font-extrabold tracking-tight">¡Gracias!</h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-tinta-500">
-                  Recibimos tus datos. Te llamamos pronto al número que nos dejaste para coordinar la
-                  clase de prueba y resolver tus dudas.
-                </p>
-                <button
-                  type="button"
-                  className="mt-6 rounded-[10px] border border-tinta-900/15 px-5 py-3 text-[15px] font-bold text-tinta-700 transition hover:bg-logic-50"
-                  onClick={() => {
-                    setForm(VACIO);
-                    setEnviado(false);
-                  }}
-                >
-                  Enviar otra solicitud
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={enviar}>
-                <h2 className="text-2xl font-extrabold tracking-tight">Agenda la clase de prueba</h2>
-                <p className="mb-6 mt-2 text-[14.5px] leading-relaxed text-tinta-500">
-                  Gratis y sin compromiso. Te llamamos para coordinar el horario.
-                </p>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Campo etiqueta="Tu nombre" requerido ancho="sm:col-span-2">
-                    <input
-                      className={ENTRADA}
-                      value={form.nombre}
-                      onChange={cambiar('nombre')}
-                      placeholder="Nombre del papá, mamá o acudiente"
-                      required
-                    />
-                  </Campo>
-
-                  <Campo etiqueta="Teléfono / WhatsApp" requerido>
-                    <input
-                      className={ENTRADA}
-                      value={form.telefono}
-                      onChange={cambiar('telefono')}
-                      placeholder="300 123 4567"
-                      required
-                    />
-                  </Campo>
-
-                  <Campo etiqueta="Correo (opcional)">
-                    <input type="email" className={ENTRADA} value={form.email} onChange={cambiar('email')} />
-                  </Campo>
-
-                  <Campo etiqueta="Curso que te interesa" requerido ancho="sm:col-span-2">
-                    <select className={ENTRADA} value={form.courseId} onChange={cambiar('courseId')} required>
-                      <option value="">Elige un curso…</option>
-                      {(cursos ?? []).map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nombre}
-                          {c.edadSugerida ? ` (${c.edadSugerida})` : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </Campo>
-
-                  <Campo etiqueta="Nombre del niño o niña">
-                    <input className={ENTRADA} value={form.nombreEstudiante} onChange={cambiar('nombreEstudiante')} />
-                  </Campo>
-
-                  <Campo etiqueta="Edad">
-                    <input
-                      type="number"
-                      min="3"
-                      max="18"
-                      className={ENTRADA}
-                      value={form.edadEstudiante}
-                      onChange={cambiar('edadEstudiante')}
-                    />
-                  </Campo>
-                </div>
-
-                {/* Trampa para bots: nadie que use la página lo ve ni lo enfoca. */}
-                <div className="hidden" aria-hidden="true">
-                  <label>
-                    No rellenes este campo
-                    <input tabIndex={-1} autoComplete="off" value={form.web} onChange={cambiar('web')} />
-                  </label>
-                </div>
-
-                <MensajeError error={errorEnvio} />
-
-                <button
-                  type="submit"
-                  disabled={enviando}
-                  className="mt-6 w-full rounded-xl bg-logic-500 py-4 text-base font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-logic-600 hover:shadow-[0_12px_26px_-12px_rgba(46,56,201,0.7)] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {enviando ? 'Enviando…' : 'Quiero mi clase de prueba gratis'}
-                </button>
-
-                {wa && (
-                  <>
-                    <div className="mt-3.5 flex items-center gap-2.5">
-                      <span className="h-px flex-1 bg-tinta-900/10" />
-                      <span className="text-[12.5px] text-tinta-300">o</span>
-                      <span className="h-px flex-1 bg-tinta-900/10" />
-                    </div>
-                    <a
-                      href={wa}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3.5 block rounded-xl border border-wapp-500/35 py-3.5 text-center text-[15px] font-bold text-wapp-500 transition hover:-translate-y-0.5 hover:bg-wapp-50"
-                    >
-                      Prefiero escribir por WhatsApp
-                    </a>
-                  </>
-                )}
-              </form>
-            )}
+            <FormularioInteres cursos={cursos} whatsapp={config?.whatsapp} />
           </div>
         </div>
       </section>
@@ -377,13 +212,18 @@ export default function Portada() {
                   </div>
                 </dl>
 
-                <a
-                  href="#form"
-                  onClick={() => setForm((f) => ({ ...f, courseId: c.id }))}
+                {/*
+                  Lleva a la pagina del curso en lugar de al formulario de aqui.
+                  Quien esta mirando una tarjeta todavia no sabe si le encaja:
+                  ahi encuentra el plan completo, y el formulario le espera al
+                  final con el curso ya elegido.
+                */}
+                <Link
+                  to={`/cursos/${c.slug}`}
                   className="rounded-[11px] bg-tinta-900 py-3.5 text-center text-[15px] font-bold text-white transition hover:bg-logic-500"
                 >
-                  Quiero información
-                </a>
+                  Ver el curso
+                </Link>
               </article>
             </Aparece>
           ))}

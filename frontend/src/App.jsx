@@ -6,6 +6,7 @@ import { useAuth } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import LoginEstudiante from './pages/LoginEstudiante.jsx';
 import Portada from './pages/Portada.jsx';
+import CursoPublico from './pages/CursoPublico.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Curriculo from './pages/Curriculo.jsx';
 import CursoDetalle from './pages/CursoDetalle.jsx';
@@ -46,6 +47,14 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       {/* Entrada propia para los estudiantes, pensada para que el nino entre solo. */}
       <Route path="/soy-estudiante" element={<LoginEstudiante />} />
+
+      {/*
+        La pagina de venta de cada curso. Va aqui arriba y no dentro de "/"
+        porque tiene que verse SIN sesion: es el enlace que se manda por
+        WhatsApp a una familia que todavia no es cliente. Dentro de "/" la
+        guardia de Raiz la mandaria al login.
+      */}
+      <Route path="/cursos/:slug" element={<CursoPublico />} />
 
       <Route path="/" element={<Raiz />}>
         <Route index element={<Inicio />} />
