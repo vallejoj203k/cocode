@@ -27,17 +27,31 @@ const VACIO = {
   web: '',
 };
 
+/**
+ * `w-full` y `min-w-0` no son adorno: sin ellos los campos se salen de la caja.
+ *
+ * Un `<input>` y sobre todo un `<select>` tienen un ancho natural propio —el
+ * del texto mas largo de sus opciones—, y dentro de una rejilla un elemento no
+ * se encoge por debajo de su contenido salvo que se le diga. En la columna
+ * lateral, que es estrecha, eso desbordaba la tarjeta: se veia el campo
+ * cortado por el borde justo en la pantalla donde alguien decide pagar.
+ *
+ * `w-full` hace que el campo ocupe su columna y no su ancho natural; `min-w-0`
+ * permite que la columna sea mas estrecha que el contenido. Hacen falta los
+ * dos: con uno solo el desbordamiento vuelve.
+ */
 export const ENTRADA =
-  'rounded-[10px] border border-tinta-900/15 bg-[#FBFBFD] px-3.5 py-3 text-[15px] text-tinta-900 outline-none transition ' +
+  'w-full min-w-0 rounded-[10px] border border-tinta-900/15 bg-[#FBFBFD] px-3.5 py-3 text-[15px] text-tinta-900 outline-none transition ' +
   'focus:border-logic-500 focus:bg-white focus:ring-4 focus:ring-logic-500/12';
 
-export function Campo({ etiqueta, requerido, ancho = '', children }) {
+export function Campo({ etiqueta, requerido, ancho = '', ayuda, children }) {
   return (
-    <label className={`grid gap-1.5 ${ancho}`}>
+    <label className={`grid min-w-0 gap-1.5 ${ancho}`}>
       <span className="text-[13px] font-bold text-tinta-700">
         {etiqueta} {requerido && <span className="text-rose-500">*</span>}
       </span>
       {children}
+      {ayuda && <span className="text-[12px] leading-snug text-tinta-400">{ayuda}</span>}
     </label>
   );
 }
@@ -110,7 +124,7 @@ export default function FormularioInteres({ cursos, cursoFijo, whatsapp, titulo,
         {subtitulo ?? 'Gratis y sin compromiso. Te llamamos para coordinar el horario.'}
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <Campo etiqueta="Tu nombre" requerido ancho="sm:col-span-2">
           <input
             className={ENTRADA}
