@@ -24,6 +24,8 @@ export default function BotonPagar({ curso }) {
   const { data: precios } = useFetch('/pagos/precios', { courseId: curso.id });
   const [abierto, setAbierto] = useState(false);
   const [tipo, setTipo] = useState('CURSO_COMPLETO');
+  const [moduloId, setModuloId] = useState('');
+  const [claseId, setClaseId] = useState('');
   const [datos, setDatos] = useState({ nombre: '', email: '', telefono: '' });
   const [error, setError] = useState(null);
   const [yendo, setYendo] = useState(false);
@@ -31,19 +33,19 @@ export default function BotonPagar({ curso }) {
   if (!precios?.activo) return null;
 
   /**
-   * Aqui solo se ofrece lo que se puede comprar sin elegir nada mas: el curso
-   * completo y el primer mes.
+   * Se ofrece el curso entero, un modulo suelto o una clase suelta.
    *
-   * Un modulo o una clase sueltos se compran desde el curriculo del propio
-   * estudiante, donde esta claro CUAL se esta comprando. Ofrecerlos aqui, a
-   * alguien que acaba de llegar y no ha visto el temario, significaria cobrar
-   * sin saber que clase conceder. El servidor ademas lo rechaza, por si acaso.
+   * Un modulo y una clase NO se pueden cobrar sin decir cual: el dinero
+   * entraria y el alumno no tendria acceso a nada. El servidor lo rechaza con
+   * un 400, asi que aqui hay que preguntarlo, y por eso aparecen los
+   * desplegables de abajo en cuanto se elige uno de los dos.
    *
-   * Si configuras VALOR_MODULO o VALOR_CLASE, siguen sin salir en esta pagina:
-   * no es que falten, es que este no es su sitio.
+   * El primer mes no sale aqui a proposito: en un curso corto resultaba mas
+   * barato pagar mes a mes que el curso completo, o sea que quien mas se
+   * compromete pagaba mas. Si se vuelve a ofrecer, antes hay que arreglar eso.
    */
-  const AQUI = ['CURSO_COMPLETO', 'MENSUALIDAD'];
-  const opciones = (precios.opciones ?? []).filter((o) => AQUI.includes(o.tipo));
+  const AQUI = ['CURSO_COMPLETO', 'MODULO', 'CLASE'];
+  const opciones = AQUI.map((t) => (precios.opciones ?? []).find((o) => o.tipo === t)).filter(Boolean);
   if (opciones.length === 0) return null;
 
   // La duracion sale del propio curso, no de un texto fijo. Decia "11 meses"
@@ -53,10 +55,19 @@ export default function BotonPagar({ curso }) {
     CURSO_COMPLETO: curso.duracionMeses
       ? `Curso completo (${curso.duracionMeses} meses)`
       : 'Curso completo',
-    MENSUALIDAD: 'Primer mes',
+    MODULO: 'Un módulo suelto',
+    CLASE: 'Una clase suelta',
   };
   const elegido = opciones.find((o) => o.tipo === tipo) ?? opciones[0];
   const cambiar = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value });
+
+  const modulos = curso.modulos ?? [];
+  const moduloElegido = modulos.find((m) => m.id === moduloId) ?? modulos[0];
+  const unidades = moduloElegido?.unidades ?? [];
+  const claseElegida = unidades.find((u) => u.id === claseId) ?? unidades[0];
+  const hayQueElegir = elegido.tipo === 'MODULO' || elegido.tipo === 'CLASE';
+  // Sin modulos cargados no se puede elegir, y cobrar a ciegas no es opcion.
+  const puedePagar = !hayQueElegir || (moduloElegido && (elegido.tipo === 'MODULO' || claseElegida));
 
   const pagar = async (e) => {
     e.preventDefault();
@@ -66,6 +77,12 @@ export default function BotonPagar({ curso }) {
       const cobro = await api.post('/pagos/checkout', {
         tipo: elegido.tipo,
         courseId: curso.id,
+        // Solo se manda lo que corresponde al tipo: un cobro de curso completo
+        // con un classId pegado seria una peticion incoherente.
+        ...(elegido.tipo === 'MODULO' ? { moduleId: moduloElegido.id } : {}),
+        ...(elegido.tipo === 'CLASE'
+          ? { moduleId: moduloElegido.id, classId: claseElegida.id }
+          : {}),
         pagador: datos,
       });
 
@@ -130,6 +147,37 @@ export default function BotonPagar({ curso }) {
           </select>
         </Campo>
 
+        {hayQueElegir && modulos.length > 0 && (
+          <Campo etiqueta={elegido.tipo === 'MODULO' ? 'Cuál módulo' : 'De qué módulo'} requerido>
+            <select
+              className={ENTRADA}
+              value={moduloElegido?.id ?? ''}
+              onChange={(e) => {
+                setModuloId(e.target.value);
+                setClaseId('');
+              }}
+            >
+              {modulos.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.numero}. {m.nombre}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        )}
+
+        {elegido.tipo === 'CLASE' && unidades.length > 0 && (
+          <Campo etiqueta="Cuál clase" requerido ayuda="Si no sabes cuál, elige la 1 y lo cuadramos por teléfono">
+            <select className={ENTRADA} value={claseElegida?.id ?? ''} onChange={(e) => setClaseId(e.target.value)}>
+              {unidades.map((u) => (
+                <option key={u.id} value={u.id}>
+                  Clase {u.numeroClase} de {unidades.length}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        )}
+
         <Campo etiqueta="Tu nombre" requerido>
           <input className={ENTRADA} value={datos.nombre} onChange={cambiar('nombre')} required minLength={2} />
         </Campo>
@@ -148,7 +196,7 @@ export default function BotonPagar({ curso }) {
 
       <button
         type="submit"
-        disabled={yendo}
+        disabled={yendo || !puedePagar}
         className="mt-4 w-full rounded-xl bg-logic-500 py-3.5 text-[15.5px] font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-logic-600 disabled:opacity-60"
       >
         {yendo ? 'Llevándote a pagar…' : `Pagar $${elegido.valor.toLocaleString('es-CO')}`}

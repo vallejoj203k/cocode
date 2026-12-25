@@ -124,9 +124,20 @@ router.get(
         modulos: {
           orderBy: [{ orden: 'asc' }, { numero: 'asc' }],
           select: {
+            // El id hace falta para poder comprar un modulo suelto. Es un
+            // identificador opaco: no dice nada del contenido, y el cobro lo
+            // valida igualmente contra la base de datos.
+            id: true,
             numero: true,
             nombre: true,
             objetivo: true,
+            // Solo id y numero de cada clase, nunca su nombre ni su contenido:
+            // eso es lo que se vende. Con esto se puede comprar "la clase 3 del
+            // modulo 2" sin que la pagina regale el temario.
+            clases: {
+              orderBy: { numeroClase: 'asc' },
+              select: { id: true, numeroClase: true },
+            },
             _count: { select: { clases: true } },
           },
         },
@@ -138,7 +149,13 @@ router.get(
         ...curso,
         slug: req.params.slug,
         totalClases: curso.modulos.reduce((n, m) => n + m._count.clases, 0),
-        modulos: curso.modulos.map(({ _count, ...m }) => ({ ...m, clases: _count.clases })),
+        modulos: curso.modulos.map(({ _count, clases, ...m }) => ({
+          ...m,
+          // `clases` sigue siendo el numero, que es lo que pinta la pagina.
+          // Las unidades comprables van aparte para no cambiar lo que ya habia.
+          clases: _count.clases,
+          unidades: clases,
+        })),
       }),
     );
   }),
