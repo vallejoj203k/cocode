@@ -531,6 +531,19 @@ La mensualidad **no se ofrece ahí**. En un curso corto salía más barato pagar
 curso completo, o sea que quien más se comprometía pagaba más. Antes de volver a ofrecerla hay
 que poner mensualidad propia por curso.
 
+### Precios en dólares
+
+`TASA_USD` (cuántos pesos vale un dólar) hace que al lado de cada precio aparezca su equivalente
+aproximado en dólares. **Se cobra siempre en pesos**: Wompi no maneja otra moneda. El botón dice
+"COP" y la página avisa de que el banco de quien paga hace la conversión a su propia tasa.
+
+Es una tasa fija, no una consulta en vivo, y es deliberado: el número es orientativo por
+definición —el cargo real lo convierte el banco del comprador, con su tasa y su comisión—, así que
+afinarlo al centavo no compra nada y metería una dependencia externa que puede caerse justo en la
+pantalla donde alguien decide pagar. Conviene repasarla cada pocos meses.
+
+Sin `TASA_USD` no se muestra ningún equivalente. Mejor no decir nada que inventarse una tasa.
+
 La página de cada curso pide **sus** precios (`/pagos/precios?courseId=…`), no los generales.
 Mostrar un precio que cambia al llegar a la pasarela sería peor que no mostrarlo: es cobrar lo que
 no se anunció. Hay prueba de que lo que se cobra coincide con lo que se muestra.
@@ -774,6 +787,7 @@ En el proyecto, **+ New → Database → PostgreSQL**. Sin esto el servicio no a
 | `NODE_ENV`            | `production`                                  |
 | `CORS_ORIGINS`        | `*`                                           |
 | `SITIO_URL`           | la dirección pública, ej. `https://www.tudominio.com` |
+| `TASA_USD` | No | Pesos por dólar, para mostrar el equivalente. Sin ella no se muestra ninguno |
 | `WHATSAPP_NUMERO`     | solo dígitos con indicativo, ej. `573001234567` |
 | `VALOR_MENSUALIDAD`   | el valor de la mensualidad, ej. `120000`      |
 | `SEED_ON_START`       | `true` **solo para el primer despliegue**     |

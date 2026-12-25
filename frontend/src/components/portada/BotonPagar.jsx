@@ -61,6 +61,17 @@ export default function BotonPagar({ curso }) {
   const elegido = opciones.find((o) => o.tipo === tipo) ?? opciones[0];
   const cambiar = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value });
 
+  /**
+   * El equivalente en dolares, para quien no piensa en pesos. "$550.000"
+   * asusta a alguien de Ecuador hasta que ve que son unos 130 dolares.
+   *
+   * Se redondea a dolares enteros a proposito: dar centavos fingiria una
+   * precision que no existe, porque el cargo real lo convierte el banco de
+   * quien paga, a su tasa y con su comision.
+   */
+  const enUsd = (pesos) =>
+    precios.usd?.tasa > 0 ? `US$${Math.round(pesos / precios.usd.tasa).toLocaleString('es-CO')}` : null;
+
   const modulos = curso.modulos ?? [];
   const moduloElegido = modulos.find((m) => m.id === moduloId) ?? modulos[0];
   const unidades = moduloElegido?.unidades ?? [];
@@ -142,6 +153,7 @@ export default function BotonPagar({ curso }) {
             {opciones.map((o) => (
               <option key={o.tipo} value={o.tipo}>
                 {etiqueta[o.tipo]} · ${o.valor.toLocaleString('es-CO')}
+                {enUsd(o.valor) ? ` (≈ ${enUsd(o.valor)})` : ''}
               </option>
             ))}
           </select>
@@ -199,8 +211,16 @@ export default function BotonPagar({ curso }) {
         disabled={yendo || !puedePagar}
         className="mt-4 w-full rounded-xl bg-logic-500 py-3.5 text-[15.5px] font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-logic-600 disabled:opacity-60"
       >
-        {yendo ? 'Llevándote a pagar…' : `Pagar $${elegido.valor.toLocaleString('es-CO')}`}
+        {yendo ? 'Llevándote a pagar…' : `Pagar $${elegido.valor.toLocaleString('es-CO')} COP`}
       </button>
+
+      {enUsd(elegido.valor) && (
+        <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-tinta-400">
+          Son unos <strong className="text-tinta-500">{enUsd(elegido.valor)}</strong>. El cobro se
+          hace en pesos colombianos; si tu tarjeta es de otro país, tu banco hace la conversión a su
+          tasa, así que el valor final puede variar un poco.
+        </p>
+      )}
 
       <p className="mt-2.5 text-center text-[12.5px] text-tinta-400">
         Te lleva a Wompi. Nosotros no guardamos los datos de tu tarjeta.

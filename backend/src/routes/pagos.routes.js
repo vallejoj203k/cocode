@@ -59,6 +59,8 @@ router.get(
       ambiente: env.wompi.ambiente,
       cobraDeVerdad: env.wompi.ambiente === 'prod',
       moneda: 'COP',
+      // Solo para ensenar un equivalente; se cobra en pesos pase lo que pase.
+      ...(env.tasaUsd > 0 ? { usd: { tasa: env.tasaUsd, fecha: env.tasaUsdFecha } } : {}),
       // Con `courseId` se devuelven los precios de ese curso. Sin el, los
       // generales. La pagina de un curso tiene que mostrar SU precio: uno que
       // cambiara al llegar a la pasarela seria peor que no mostrarlo.
