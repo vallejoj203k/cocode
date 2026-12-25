@@ -509,6 +509,15 @@ Además se sirven **`/robots.txt`** y **`/sitemap.xml`**, este último generado 
 portada y los cursos activos, así que crear o archivar un curso actualiza lo que ve Google sin
 tocar nada.
 
+### Cuánto dura una clase
+
+Por defecto **60 minutos**, y ahora se puede cambiar clase por clase desde *Currículo → Editar
+clase → Minutos*. La API lo aceptaba desde siempre y la ficha lo mostraba, pero no había dónde
+escribirlo, así que todas las clases quedaban en los 60 del esquema.
+
+No todas duran lo mismo: la última de un curso —proyecto final y familias conectadas— se alarga
+siempre.
+
 ### El precio de cada curso
 
 Los precios generales viven en variables de entorno (`VALOR_CURSO_COMPLETO`, `VALOR_MENSUALIDAD`…),
