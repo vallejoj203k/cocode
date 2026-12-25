@@ -98,6 +98,23 @@ export const env = {
   },
 
   /**
+   * Cuantos pesos vale un dolar, para ENSENAR un equivalente al lado del
+   * precio. El cobro siempre es en pesos: Wompi no maneja otra moneda.
+   *
+   * **Por que una tasa fija y no una consulta en vivo.** El numero es
+   * orientativo por definicion: quien pague con una tarjeta extranjera va a
+   * recibir el cargo convertido por SU banco, a la tasa del banco y con la
+   * comision del banco. Afinar al centavo una cifra que el banco va a cambiar
+   * de todas formas no compra nada, y a cambio mete una dependencia externa
+   * que puede caerse justo en la pantalla donde alguien decide pagar.
+   *
+   * Sin `TASA_USD` no se ensena ningun equivalente. Mejor no decir nada que
+   * inventarse una tasa.
+   */
+  tasaUsd: process.env.TASA_USD ? Number(process.env.TASA_USD) : null,
+  tasaUsdFecha: process.env.TASA_USD_FECHA || null,
+
+  /**
    * Wompi. La llave publica viaja al navegador a proposito —es publica—; los
    * tres secretos no salen nunca del servidor.
    */
