@@ -147,7 +147,7 @@ export default function BotonPagar({ curso }) {
         el horario.
       </p>
 
-      <div className="mt-4 grid gap-3">
+      <div className="mt-4 grid min-w-0 gap-3">
         <Campo etiqueta="Qué quieres pagar" requerido>
           <select className={ENTRADA} value={tipo} onChange={(e) => setTipo(e.target.value)}>
             {opciones.map((o) => (
@@ -194,7 +194,7 @@ export default function BotonPagar({ curso }) {
           <input className={ENTRADA} value={datos.nombre} onChange={cambiar('nombre')} required minLength={2} />
         </Campo>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <Campo etiqueta="Correo" requerido>
             <input type="email" className={ENTRADA} value={datos.email} onChange={cambiar('email')} required />
           </Campo>
