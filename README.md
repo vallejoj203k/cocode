@@ -518,6 +518,19 @@ usa el general.
 Hizo falta cuando los cursos dejaron de durar todos lo mismo: uno de 3 módulos no puede costar lo
 que uno de 11, y un precio único obligaría a elegir cuál de los dos está mal.
 
+Desde la página pública se puede comprar el **curso completo**, **un módulo** o **una clase
+suelta**. Un módulo y una clase no se cobran sin decir cuál: aparecen desplegables para elegirlo,
+y el servidor rechaza con un 400 un cobro sin `moduleId`/`classId`. Cobrar sin saber qué conceder
+es peor que no cobrar.
+
+Para que esa elección sea posible, `GET /public/courses/:slug` devuelve el id de cada módulo y,
+en `unidades`, el id y el número de cada clase — **nunca su nombre ni su contenido**, que es lo
+que se vende.
+
+La mensualidad **no se ofrece ahí**. En un curso corto salía más barato pagar mes a mes que el
+curso completo, o sea que quien más se comprometía pagaba más. Antes de volver a ofrecerla hay
+que poner mensualidad propia por curso.
+
 La página de cada curso pide **sus** precios (`/pagos/precios?courseId=…`), no los generales.
 Mostrar un precio que cambia al llegar a la pasarela sería peor que no mostrarlo: es cobrar lo que
 no se anunció. Hay prueba de que lo que se cobra coincide con lo que se muestra.
