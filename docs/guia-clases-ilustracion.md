@@ -24,6 +24,12 @@ use cada alumno: la tuya, la que vas a compartir en pantalla.
 Si no lo has decidido, **Krita**: es gratis, va en PC, y la usan ilustradores
 de verdad. El resto de este documento la nombra, pero cámbiala si usas otra.
 
+**Y para tus alumnos con tableta, recomiéndales ibisPaint**, que también es
+gratuita y va en iPad y Android. No tiene que ser la misma que la tuya: el
+curso enseña técnicas, no menús. Pero conviene que tú sepas dónde está cada
+cosa en la de ellos, así que pregúntale a Claude por la ruta en ibisPaint
+cuando prepares una clase con una función nueva.
+
 ---
 
 ## 1. Instrucciones del proyecto (o del chat)

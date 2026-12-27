@@ -44,6 +44,18 @@
  * Asi que se ensenan las TECNICAS y se nombra la funcion, no el menu. Donde
  * una funcion cambia de nombre entre aplicaciones, la clase lo advierte. Eso
  * hace el curso dable desde cualquier equipo y vendible a mas gente.
+ *
+ * Aun asi la descripcion NOMBRA dos aplicaciones gratuitas, ibisPaint en
+ * tableta y Krita en computador. No es contradiccion: no atarse a una
+ * aplicacion es una decision pedagogica, pero una familia que lee "usa la que
+ * tengas" se queda sin saber que descargar y lo pregunta antes de inscribirse.
+ * Dar dos nombres y decir que son gratis quita esa duda y de paso quita la de
+ * "cuanto me va a costar el programa".
+ *
+ * **Y se dice cuantas piezas produce el curso.** Cuatro proyectos, la hoja de
+ * personaje y el GIF son seis cosas que el alumno puede ensenar. Decir "una
+ * ilustracion completa" era igual de cierto y vendia la mitad. El numero no se
+ * infla: son seis, y se cuentan.
  */
 
 export const curso = {
@@ -55,7 +67,7 @@ export const curso = {
    */
   nombresAnteriores: ['Ilustración digital en iPad'],
   descripcion:
-    'Aprende a dibujar en digital: 4 módulos de 4 clases, una clase semanal de una hora. Se empieza por el primer trazo y se termina con una ilustración completa: un personaje propio dentro de su escena, que además se despide guiñando un ojo en un GIF animado. No se ata a ningún programa: se enseñan las técnicas y cada estudiante trabaja con la aplicación que tenga, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
+    'Aprende a dibujar en digital: 4 módulos de 4 clases, una clase semanal de una hora. Terminas con seis piezas para tu portafolio: cuatro ilustraciones acabadas, la hoja de tu propio personaje con sus expresiones, y un GIF en el que ese personaje guiña un ojo. No se ata a ningún programa y no hay que comprar nada: se enseñan las técnicas y cada estudiante usa una aplicación gratuita —ibisPaint en tableta, Krita en computador, o la que ya use—, así que sirve igual en iPad, en tableta Android o en computador con tableta gráfica. Lo único imprescindible es un lápiz: con mouse no se puede dibujar.',
   duracionMeses: 4,
   edadSugerida: '10 a 16 años',
   orden: 8,
@@ -73,7 +85,7 @@ export const modulos = [
         nombre: 'Tu primer trazo',
         objetivo: 'Manejar la aplicación lo justo para empezar a dibujar hoy mismo.',
         contenido:
-          'Cada estudiante abre la aplicación de dibujo que tenga y se recorren juntos los cuatro sitios que todas comparten: lienzo, pinceles, borrador y deshacer. Se localiza el atajo de deshacer de cada uno y se practica hasta hacerlo sin pensar, porque es el que más se usa. Presión e inclinación del lápiz, que es lo que separa un trazo de una raya. Se garabatea diez minutos sin intención ninguna: hoy la mano pierde el miedo, no se busca que salga bonito.',
+          'Cada estudiante abre su aplicación de dibujo; quien no tenga ninguna instala una gratuita antes de la clase —ibisPaint en tableta, Krita en computador— y en los primeros minutos se comprueba que a todos les funcione el lápiz. Se recorren juntos los cuatro sitios que todas comparten: lienzo, pinceles, borrador y deshacer. Se localiza el atajo de deshacer de cada uno y se practica hasta hacerlo sin pensar, porque es el que más se usa. Presión e inclinación del lápiz, que es lo que separa un trazo de una raya. Se garabatea diez minutos sin intención ninguna: hoy la mano pierde el miedo, no se busca que salga bonito.',
         conceptosClave: ['lienzo', 'pincel', 'presión', 'deshacer'],
       },
       {

@@ -425,7 +425,7 @@ misma forma que `prisma/curriculum.js`. Para añadir otro, se copia uno y se cam
 | `web.js`     | Páginas web desde cero    | 12 a 16    |
 | `blender.js` | Animación 3D con Blender  | 13 a 17    |
 | `diseno.js`  | Diseño digital con Figma  | 13 a 17    |
-| `ilustracion.js` | Ilustración digital | 10 a 16    | **4 módulos, no 11** |
+| `ilustracion.js` | Ilustración digital | 10 a 16    | **4 módulos, no 11**; apps gratuitas |
 
 Dos decisiones del importador:
 
