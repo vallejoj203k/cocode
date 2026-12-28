@@ -61,35 +61,57 @@ Mientras dibuja, **no corrijas nada**. Observa:
 
 Este bloque es el importante. **No lo recortes aunque vayas tarde.**
 
-### Paso 1 — Tres capas
+### Paso 1 — Cuatro capas, de abajo hacia arriba
 
-> «Vamos a hacer lo mismo, pero organizado. Crea tres capas: una abajo para el boceto, una encima para la línea, y otra para el color.»
+> «Vamos a hacer lo mismo pero organizado. Necesitamos cuatro capas.»
 
-Que las nombre si su app deja.
+De abajo hacia arriba:
+
+```
+   4. BOCETO      ← arriba del todo, se borra al final
+   3. LÍNEA
+   2. PELO        ← su propia capa, esto importa
+   1. PIEL        ← abajo del todo
+```
+
+Que las nombre si su app lo permite. **El pelo va en su propia capa**: de eso
+depende el truco del final.
 
 ### Paso 2 — Boceto flojito
 
-> «En la de abajo, dibuja una cara con formas simples: un óvalo, dos líneas para ubicar ojos y boca. Flojito, que luego se borra.»
+> «En la capa de arriba dibuja una cara con formas simples: un óvalo, dos
+> líneas para ubicar ojos y boca. Flojito, que luego lo quitamos.»
 
-### Paso 3 — Línea limpia encima
+### Paso 3 — Línea limpia
 
-> «Ahora bájale la opacidad a esa capa, como al 30%. Se ve clarita, ¿no? Súbete a la capa de arriba y ahora sí, repasa con línea firme.»
+> «Ahora bájale la opacidad al boceto, como al 30%. Se ve clarito, ¿no?
+> Baja a la capa de LÍNEA y repasa encima, ahora sí con trazo firme.»
 
-### Paso 4 — Color debajo
+### Paso 4 — Color, debajo de la línea
 
-> «El color va en la capa de ABAJO del todo, no encima. Píntale el pelo de un color, la piel de otro. No importa si te sales.»
+> «La piel en su capa, el pelo en la suya. No importa si te sales un poco.»
+
+Al terminar, que esconda la capa del boceto. Ya se ve un dibujo de verdad.
 
 ### Paso 5 — El truco
 
 Aquí está todo. Dilo con calma:
 
-> «Ahora quiero que le cambies el color del pelo. Solo el pelo.»
-
-Lo hace en dos segundos. Entonces:
-
-> «¿Te das cuenta de lo que acabas de hacer? Si lo hubieras dibujado todo en una sola capa, para cambiar ese color tendrías que volver a pintar toda la cabeza con cuidado de no salirte de la línea.
+> «Ponte en la capa del PELO. Busca el candado de transparencia — en cada app
+> se llama distinto: bloquear alfa, preservar alfa, proteger transparencia.
+> Actívalo.»
 >
-> Eso es lo primero que enseña el curso, y es lo que separa dibujar en digital de dibujar en papel. Lo demás —luz, color, personajes— se construye encima de esto.»
+> «Ahora coge un pincel grande y pásalo por encima del pelo con otro color.»
+
+Se pinta solo el pelo. No se sale ni una vez.
+
+> «¿Te das cuenta de lo que pasó? Le dijiste a la app "solo donde ya hay
+> pintura". Si hubieras dibujado todo en una sola capa, para cambiar ese color
+> tendrías que repintar toda la cabeza con cuidado de no salirte.
+>
+> Eso es lo primero que enseña el curso, y es lo que separa dibujar en digital
+> de dibujar en papel. Todo lo demás —luz, color, personajes— se construye
+> encima de esto.»
 
 **Cállate un momento y déjala reaccionar.** Ese silencio vale más que lo que digas después.
 
