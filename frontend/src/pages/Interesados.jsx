@@ -13,6 +13,7 @@ import {
 } from '../components/ui.jsx';
 import { formatoFecha } from '../lib/format.js';
 import SelectorCursos from '../components/SelectorCursos.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const ESTADOS = [
   { id: 'NUEVO', etiqueta: 'Nuevos', tono: 'rojo', ayuda: 'Todavía nadie los ha llamado' },
@@ -143,7 +144,9 @@ function FormularioInteresado({ cursos, onCerrar, onGuardado }) {
 
 /** Ficha del interesado: estado, notas y el paso de crear su cuenta. */
 function FichaInteresado({ lead, cursos, onCerrar, onGuardado }) {
+  const { esAdmin } = useAuth();
   const [notas, setNotas] = useState(lead.notas ?? '');
+  const [borrando, setBorrando] = useState(false);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [creandoCuenta, setCreandoCuenta] = useState(false);
@@ -167,6 +170,34 @@ function FichaInteresado({ lead, cursos, onCerrar, onGuardado }) {
     } catch (err) {
       setError(err);
       setEnviando(false);
+    }
+  };
+
+  /**
+   * Borrar es para limpiar pruebas, no para gestionar interesados: a quien no
+   * siguio adelante se le marca como descartado y se queda ahi, que es
+   * informacion util. Por eso el boton esta dentro de la ficha y no en la
+   * fila, pide confirmar, y solo lo ve el administrador.
+   *
+   * Si el servidor avisa de que hay pagos, se vuelve a preguntar nombrando el
+   * importe. Borrar y descubrir despues que habia dinero de por medio es
+   * justo lo que no puede pasar.
+   */
+  const borrar = async (confirmado = false) => {
+    if (!confirmado && !window.confirm(`¿Borrar a "${lead.nombre}"? No se puede deshacer.`)) return;
+    setBorrando(true);
+    setError(null);
+    try {
+      await api.del(`/leads/${lead.id}`, confirmado ? { confirmar: true } : undefined);
+      onGuardado();
+    } catch (err) {
+      setBorrando(false);
+      // 409 = tiene pagos. Se pregunta otra vez con el aviso del servidor.
+      if (err?.status === 409 && /pago/i.test(err?.message ?? '')) {
+        if (window.confirm(`${err.message}\n\n¿Borrarlo de todas formas?`)) return borrar(true);
+        return;
+      }
+      setError(err);
     }
   };
 
@@ -335,7 +366,18 @@ function FichaInteresado({ lead, cursos, onCerrar, onGuardado }) {
               />
             </Campo>
 
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {esAdmin && (
+                <button
+                  type="button"
+                  className="btn mr-auto text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  onClick={() => borrar()}
+                  disabled={enviando || borrando}
+                  title="Borrar definitivamente. Para los que no siguieron, usa Descartar."
+                >
+                  {borrando ? 'Borrando…' : 'Borrar'}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn text-rose-600 hover:bg-rose-50"

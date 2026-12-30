@@ -209,6 +209,53 @@ router.patch(
   }),
 );
 
+/**
+ * Borra un interesado. Solo ADMIN.
+ *
+ * **Por que solo el administrador** y no tambien quien hace las llamadas: un
+ * interesado borrado no se recupera, y quien llama no tiene por que cargar con
+ * esa decision. Marcarlo como descartado es lo suyo; borrarlo es otra cosa.
+ *
+ * **Lo que NO se lleva por delante.** Si el interesado tiene cobros, estos
+ * sobreviven con su vinculo vacio (`onDelete: SetNull` en el esquema), asi que
+ * el dinero sigue en Finanzas. Borrar un interesado no puede hacer desaparecer
+ * un pago: eso descuadraria la contabilidad sin que nadie se entere.
+ *
+ * **Por eso hace falta confirmar cuando hay dinero de por medio.** Sin
+ * `?confirmar=true` se responde 409 explicando que hay un pago, en vez de
+ * borrar y que se descubra despues. Un interesado de prueba no tiene pagos y
+ * se borra directo.
+ */
+router.delete(
+  '/:id',
+  authorize('ADMIN'),
+  asyncHandler(async (req, res) => {
+    const lead = await prisma.lead.findUnique({
+      where: { id: req.params.id },
+      include: { cobros: { select: { id: true, estado: true, centavos: true } } },
+    });
+    if (!lead) throw ApiError.notFound('Interesado no encontrado');
+
+    if (lead.userId) {
+      throw ApiError.conflict(
+        'Este interesado ya tiene una cuenta de familia creada. Borra la cuenta desde Usuarios si de verdad quieres quitarlo.',
+      );
+    }
+
+    const pagados = lead.cobros.filter((c) => c.estado === 'APROBADO');
+    if (pagados.length > 0 && req.query.confirmar !== 'true') {
+      const total = pagados.reduce((n, c) => n + c.centavos, 0) / 100;
+      throw ApiError.conflict(
+        `Este interesado tiene ${pagados.length} pago(s) por $${total.toLocaleString('es-CO')}. ` +
+          'Si lo borras, los pagos siguen en Finanzas pero pierden a quién pertenecen.',
+      );
+    }
+
+    await prisma.lead.delete({ where: { id: lead.id } });
+    res.json({ borrado: true, nombre: lead.nombre, pagosHuerfanos: pagados.length });
+  }),
+);
+
 /** Crea la cuenta de la familia, el nino y sus cursos a partir del interesado. */
 router.post(
   '/:id/convertir',

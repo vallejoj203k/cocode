@@ -562,6 +562,20 @@ ffmpeg -ss 2 -i promo.mp4 -vframes 1 -vf scale=540:960 -q:v 5 promo-poster.jpg
 CRF 23 deja 3,3 MB sin que los subtítulos quemados pierdan nitidez, que es lo único que no se
 podía estropear porque son el gancho. A CRF 30 baja a 1,9 MB pero el texto empieza a ensuciarse.
 
+### Borrar un interesado
+
+`DELETE /leads/:id`, **solo ADMIN**, y el botón vive dentro de la ficha, no en la fila. Es para
+limpiar pruebas: a quien no siguió adelante se le marca como *descartado* y se queda ahí, que es
+información útil.
+
+**Borrar a alguien nunca borra su dinero.** Sus cobros sobreviven con el vínculo vacío
+(`onDelete: SetNull`), así que el pago sigue en Finanzas. Lo contrario descuadraría la
+contabilidad sin que nadie se entere.
+
+Por eso, si tiene pagos aprobados, la primera llamada responde **409** nombrando el importe y hay
+que repetirla con `?confirmar=true`. Un interesado que ya tiene cuenta de familia no se borra por
+aquí: se borra la cuenta desde *Usuarios*.
+
 ### El comprobante por correo
 
 Cuando Wompi confirma un pago, quien pagó recibe un comprobante: concepto, tipo, valor, fecha y
