@@ -5,6 +5,7 @@ import { useFetch } from '../hooks/useApi.js';
 import { Cargando, MensajeError } from '../components/ui.jsx';
 import Aparece from '../components/portada/Aparece.jsx';
 import FormularioInteres from '../components/portada/FormularioInteres.jsx';
+import VideoPromo from '../components/portada/VideoPromo.jsx';
 import IlustracionCurso from '../components/portada/IlustracionCurso.jsx';
 import IconoHerramienta from '../components/portada/IconoHerramienta.jsx';
 import { HERRAMIENTAS, herramientasDe } from '../lib/herramientas.js';
@@ -165,6 +166,9 @@ export default function Portada() {
           </div>
         </div>
       </section>
+
+      {/* --- Video de presentacion ------------------------------------------ */}
+      <VideoPromo />
 
       {/* --- Cursos --------------------------------------------------------- */}
       <section id="cursos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 sm:px-8 lg:px-12">

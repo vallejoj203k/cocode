@@ -8,7 +8,15 @@ import { Badge, Campo, MensajeError, Modal } from '../ui.jsx';
 import Icono from '../Icono.jsx';
 
 const MODULO_VACIO = { numero: '', nombre: '', objetivo: '', descripcion: '' };
-const CLASE_VACIA = { numeroClase: '', nombre: '', objetivo: '', contenido: '', conceptosClave: '', recursosUrl: '' };
+const CLASE_VACIA = {
+  numeroClase: '',
+  nombre: '',
+  objetivo: '',
+  contenido: '',
+  conceptosClave: '',
+  recursosUrl: '',
+  duracionMinutos: '',
+};
 const CURSO_VACIO = {
   nombre: '',
   descripcion: '',
@@ -247,6 +255,10 @@ export function FormularioClase({ abierto, moduleId, valorInicial, onCerrar, onG
           .map((c) => c.trim())
           .filter(Boolean),
         recursosUrl: form.recursosUrl || '',
+        // Vacio = la duracion normal de la casa, que son 60 minutos. No todas
+        // las clases duran lo mismo: la ultima de un curso, con el proyecto
+        // final y las familias conectadas, se alarga siempre.
+        ...(form.duracionMinutos === '' ? {} : { duracionMinutos: Number(form.duracionMinutos) }),
       };
       if (editando) await api.patch(`/curriculum/classes/${valorInicial.id}`, cuerpo);
       else await api.post(`/curriculum/modules/${moduleId}/classes`, cuerpo);
@@ -266,7 +278,7 @@ export function FormularioClase({ abierto, moduleId, valorInicial, onCerrar, onG
       ancho="max-w-2xl"
     >
       <form onSubmit={enviar} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+        <div className="grid gap-4 sm:grid-cols-[110px_1fr_130px]">
           <Campo etiqueta="N° clase" requerido>
             <input
               type="number"
@@ -283,6 +295,18 @@ export function FormularioClase({ abierto, moduleId, valorInicial, onCerrar, onG
               value={form.nombre}
               onChange={(e) => setForm({ ...form, nombre: e.target.value })}
               required
+            />
+          </Campo>
+          <Campo etiqueta="Minutos" ayuda="60 si lo dejas vacío">
+            <input
+              type="number"
+              min="15"
+              max="240"
+              step="5"
+              className="input"
+              placeholder="60"
+              value={form.duracionMinutos ?? ''}
+              onChange={(e) => setForm({ ...form, duracionMinutos: e.target.value })}
             />
           </Campo>
         </div>

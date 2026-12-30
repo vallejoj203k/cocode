@@ -425,7 +425,7 @@ misma forma que `prisma/curriculum.js`. Para añadir otro, se copia uno y se cam
 | `web.js`     | Páginas web desde cero    | 12 a 16    |
 | `blender.js` | Animación 3D con Blender  | 13 a 17    |
 | `diseno.js`  | Diseño digital con Figma  | 13 a 17    |
-| `ilustracion.js` | Ilustración digital | 10 a 16    | **4 módulos, no 11** |
+| `ilustracion.js` | Ilustración digital | 10 a 16    | **4 módulos, no 11**; apps gratuitas |
 
 Dos decisiones del importador:
 
@@ -509,6 +509,15 @@ Además se sirven **`/robots.txt`** y **`/sitemap.xml`**, este último generado 
 portada y los cursos activos, así que crear o archivar un curso actualiza lo que ve Google sin
 tocar nada.
 
+### Cuánto dura una clase
+
+Por defecto **60 minutos**, y ahora se puede cambiar clase por clase desde *Currículo → Editar
+clase → Minutos*. La API lo aceptaba desde siempre y la ficha lo mostraba, pero no había dónde
+escribirlo, así que todas las clases quedaban en los 60 del esquema.
+
+No todas duran lo mismo: la última de un curso —proyecto final y familias conectadas— se alarga
+siempre.
+
 ### El precio de cada curso
 
 Los precios generales viven en variables de entorno (`VALOR_CURSO_COMPLETO`, `VALOR_MENSUALIDAD`…),
@@ -530,6 +539,28 @@ que se vende.
 La mensualidad **no se ofrece ahí**. En un curso corto salía más barato pagar mes a mes que el
 curso completo, o sea que quien más se comprometía pagaba más. Antes de volver a ofrecerla hay
 que poner mensualidad propia por curso.
+
+### El video de la portada
+
+`frontend/public/video/promo.mp4` con su miniatura al lado. Se muestra en una sección propia
+entre la cabecera y los cursos.
+
+**No se reproduce solo**, y lleva `preload="none"`: hasta que alguien pulsa, el navegador no
+descarga ni un byte del video, solo la miniatura (40 KB). Una familia que entra desde el móvil con
+datos no paga por un video que a lo mejor no va a ver. Hay prueba de que no se pide antes del clic.
+
+Tampoco se reproduce en bucle silencioso: el video lleva voz, y en silencio no dice nada.
+
+**Si lo cambias**, recomprímelo antes. El original venía a 29 MB:
+
+```bash
+ffmpeg -i original.mp4 -vf scale=720:1280 -c:v libx264 -crf 23 -preset slow \
+  -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k promo.mp4
+ffmpeg -ss 2 -i promo.mp4 -vframes 1 -vf scale=540:960 -q:v 5 promo-poster.jpg
+```
+
+CRF 23 deja 3,3 MB sin que los subtítulos quemados pierdan nitidez, que es lo único que no se
+podía estropear porque son el gancho. A CRF 30 baja a 1,9 MB pero el texto empieza a ensuciarse.
 
 ### Precios en dólares
 
