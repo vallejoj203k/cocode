@@ -36,11 +36,11 @@ async function seedCurriculum() {
     update: {},
     create: {
       id: CURSO_PYTHON_ID,
-      nombre: 'Python para ninos',
+      nombre: 'Python para niños',
       descripcion:
-        'Curso de Python desde cero: 11 modulos de 4 clases, una clase semanal de una hora.',
+        'Curso de Python desde cero: 11 módulos de 4 clases, una clase semanal de una hora.',
       duracionMeses: 11,
-      edadSugerida: '8 a 10 anos',
+      edadSugerida: '8 a 10 años',
       orden: 1,
     },
   });
