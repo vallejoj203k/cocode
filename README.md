@@ -540,6 +540,28 @@ La mensualidad **no se ofrece ahí**. En un curso corto salía más barato pagar
 curso completo, o sea que quien más se comprometía pagaba más. Antes de volver a ofrecerla hay
 que poner mensualidad propia por curso.
 
+### El video de la portada
+
+`frontend/public/video/promo.mp4` con su miniatura al lado. Se muestra en una sección propia
+entre la cabecera y los cursos.
+
+**No se reproduce solo**, y lleva `preload="none"`: hasta que alguien pulsa, el navegador no
+descarga ni un byte del video, solo la miniatura (40 KB). Una familia que entra desde el móvil con
+datos no paga por un video que a lo mejor no va a ver. Hay prueba de que no se pide antes del clic.
+
+Tampoco se reproduce en bucle silencioso: el video lleva voz, y en silencio no dice nada.
+
+**Si lo cambias**, recomprímelo antes. El original venía a 29 MB:
+
+```bash
+ffmpeg -i original.mp4 -vf scale=720:1280 -c:v libx264 -crf 23 -preset slow \
+  -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k promo.mp4
+ffmpeg -ss 2 -i promo.mp4 -vframes 1 -vf scale=540:960 -q:v 5 promo-poster.jpg
+```
+
+CRF 23 deja 3,3 MB sin que los subtítulos quemados pierdan nitidez, que es lo único que no se
+podía estropear porque son el gancho. A CRF 30 baja a 1,9 MB pero el texto empieza a ensuciarse.
+
 ### Precios en dólares
 
 `TASA_USD` (cuántos pesos vale un dólar) hace que al lado de cada precio aparezca su equivalente
