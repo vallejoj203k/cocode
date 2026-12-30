@@ -451,6 +451,18 @@ Dos decisiones del importador:
   Nunca borra nada: ni módulos, ni clases, ni los precios, que los pone el administrador y el
   fichero no conoce. Sin la bandera, el importador avisa de que existe en vez de callar.
 
+- **Un fichero puede describir solo PARTE de un curso.** `vision-python.js` declara únicamente el
+  módulo 10 de "Python desde 0", y con `--actualizar` cambia ese y deja los otros diez como están:
+
+  ```bash
+  npm run curso -w backend -- vision-python --actualizar
+  ```
+
+  Hace falta porque hay cursos que se escribieron a mano en la plataforma y no están aquí.
+  Reescribir el curso entero en un fichero para poder tocar un módulo significaría pisar diez
+  módulos que alguien escribió, y perder lo que no se supiera copiar bien. Hay prueba de que los
+  otros módulos y sus 40 clases quedan intactos.
+
 - **`nombresAnteriores`** en el fichero del curso lista sus nombres viejos. Sin eso, renombrar un
   curso en el fichero crearía un duplicado en lugar de renombrar el que ya está. Ojo: renombrar
   cambia su dirección pública, así que los enlaces que ya hayas repartido dejan de servir.
