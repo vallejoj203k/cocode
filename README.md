@@ -562,6 +562,49 @@ ffmpeg -ss 2 -i promo.mp4 -vframes 1 -vf scale=540:960 -q:v 5 promo-poster.jpg
 CRF 23 deja 3,3 MB sin que los subtítulos quemados pierdan nitidez, que es lo único que no se
 podía estropear porque son el gancho. A CRF 30 baja a 1,9 MB pero el texto empieza a ensuciarse.
 
+### Borrar un interesado
+
+`DELETE /leads/:id`, **solo ADMIN**, y el botón vive dentro de la ficha, no en la fila. Es para
+limpiar pruebas: a quien no siguió adelante se le marca como *descartado* y se queda ahí, que es
+información útil.
+
+**Borrar a alguien nunca borra su dinero.** Sus cobros sobreviven con el vínculo vacío
+(`onDelete: SetNull`), así que el pago sigue en Finanzas. Lo contrario descuadraría la
+contabilidad sin que nadie se entere.
+
+Por eso, si tiene pagos aprobados, la primera llamada responde **409** nombrando el importe y hay
+que repetirla con `?confirmar=true`. Un interesado que ya tiene cuenta de familia no se borra por
+aquí: se borra la cuenta desde *Usuarios*.
+
+### El comprobante por correo
+
+Cuando Wompi confirma un pago, quien pagó recibe un comprobante: concepto, tipo, valor, fecha y
+referencia. Se manda por SMTP con el correo de la escuela.
+
+**Es un comprobante, no una factura electrónica.** El texto no dice "factura" en ningún sitio, y
+hay una prueba que falla si algún día lo dice: la factura electrónica en Colombia tiene requisitos
+propios y la emite la DIAN a través de un proveedor autorizado.
+
+**Un fallo del correo nunca tumba el pago.** `enviarComprobante` no lanza jamás: si el servidor de
+correo está caído, el pago ya quedó registrado y el acceso concedido, y en el registro aparece el
+motivo. Una molestia (no llega el comprobante) no puede convertirse en un problema (pagué y no
+tengo nada). `backend/pruebas/correo.test.mjs` apunta a un puerto cerrado y comprueba justo eso.
+
+**No se manda dos veces.** El cobro guarda `comprobanteEnviadoEn`, porque Wompi puede reenviar un
+evento y a nadie le gusta recibir la misma factura tres veces.
+
+Variables, todas en el servidor:
+
+| | |
+|---|---|
+| `SMTP_HOST` | p. ej. `smtp.gmail.com` |
+| `SMTP_PUERTO` | 587 por defecto; 465 usa SSL directo |
+| `SMTP_USUARIO` | el correo desde el que se manda |
+| `SMTP_CLAVE` | **secreto.** En Gmail y casi todos, una *clave de aplicación*, no la del correo |
+| `SMTP_DESDE` | lo que ve quien recibe, p. ej. `Logic Plus <hola@…>` |
+
+Sin configurar no se manda nada y no se rompe nada: el pago se registra igual.
+
 ### Precios en dólares
 
 `TASA_USD` (cuántos pesos vale un dólar) hace que al lado de cada precio aparezca su equivalente

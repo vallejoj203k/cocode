@@ -115,6 +115,28 @@ export const env = {
   tasaUsdFecha: process.env.TASA_USD_FECHA || null,
 
   /**
+   * El correo de la escuela, para mandar los comprobantes de pago.
+   *
+   * `SMTP_CLAVE` es un secreto y no se escribe en ningun fichero: se pone en
+   * las variables del servidor. En Gmail y en casi todos los proveedores hace
+   * falta una "clave de aplicacion", no la contrasena del correo.
+   *
+   * Sin configurar, no se manda nada y no se rompe nada: el pago se registra
+   * igual y el comprobante se manda a mano.
+   */
+  smtp: {
+    host: process.env.SMTP_HOST || null,
+    puerto: Number(process.env.SMTP_PUERTO ?? 587),
+    usuario: process.env.SMTP_USUARIO || null,
+    clave: process.env.SMTP_CLAVE || null,
+    // Lo que ve quien recibe. Sin nombre, un correo suelto parece spam.
+    desde: process.env.SMTP_DESDE || `Logic Plus <${process.env.SMTP_USUARIO || 'no-reply@localhost'}>`,
+    get configurado() {
+      return Boolean(this.host && this.usuario && this.clave);
+    },
+  },
+
+  /**
    * Wompi. La llave publica viaja al navegador a proposito —es publica—; los
    * tres secretos no salen nunca del servidor.
    */

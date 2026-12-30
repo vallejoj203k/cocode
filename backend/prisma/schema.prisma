@@ -491,7 +491,14 @@ model Charge {
   paymentId String?  @unique
   payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
 
+  /// Cuando se le mando el comprobante por correo. Null = todavia no.
+  ///
+  /// Existe para no mandar el mismo comprobante dos veces: Wompi puede
+  /// reenviar un evento, y a nadie le gusta recibir la misma factura tres
+  /// veces. Guarda la fecha y no un booleano porque saber CUANDO se mando es
+  /// lo primero que se pregunta cuando un cliente dice que no le llego.
   comprobanteEnviadoEn DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

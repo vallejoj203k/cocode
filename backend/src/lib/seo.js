@@ -21,8 +21,9 @@
 import { env } from '../config/env.js';
 import { prisma } from './prisma.js';
 import { aSlug } from './slug.js';
+import { MARCA } from './marca.js';
 
-const MARCA = 'Logic Plus';
+
 const LEMA = 'Cursos de programación para niños';
 const DESCRIPCION_BASE =
   'Python, Unity, Roblox, Blender, Figma y desarrollo web. Clases en vivo una vez por semana, en grupos pequeños. Primera clase gratis.';
