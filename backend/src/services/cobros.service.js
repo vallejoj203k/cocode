@@ -23,6 +23,7 @@ import { prisma } from '../lib/prisma.js';
 import { ApiError } from '../lib/http.js';
 import { aCentavos, firmaDeIntegridad, nuevaReferencia } from '../lib/wompi.js';
 import { periodoActual } from './finance.service.js';
+import { enviarComprobante } from './comprobante.service.js';
 
 /**
  * El precio que decide el servidor.
@@ -346,5 +347,17 @@ export async function aplicarResultado(transaccion) {
     where: { id: cobro.id },
     include: { course: { select: { nombre: true } }, student: { select: { nombre: true, apellido: true } } },
   });
-  return { aplicado: true, cobro: actualizado, nuevoPago: resultado.paymentId };
+
+  // El comprobante va DESPUES de la transaccion y FUERA de ella, y se espera
+  // su resultado solo para poder informarlo. `enviarComprobante` no lanza
+  // nunca: si el correo esta caido, el pago ya quedo registrado y el acceso
+  // concedido. Lo contrario —que un servidor de correo lento o roto tumbara
+  // el webhook— dejaria a alguien que pago sin nada, que es el unico fallo
+  // que de verdad no se puede permitir aqui.
+  const comprobante = await enviarComprobante(cobro.id);
+  if (!comprobante.enviado && comprobante.motivo !== 'ya se había enviado') {
+    console.warn(`[cobros] sin comprobante para ${cobro.referencia}: ${comprobante.motivo}`);
+  }
+
+  return { aplicado: true, cobro: actualizado, nuevoPago: resultado.paymentId, comprobante };
 }
